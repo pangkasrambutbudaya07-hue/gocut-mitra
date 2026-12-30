@@ -407,10 +407,11 @@ async function loginMitra() {
     }
   }
 
-  document.getElementById('login').classList.remove('active');
   document.getElementById('home').classList.add('active');
 
-  alert('Selamat datang di GoCut Mitra!');
+await muatProfil();
+
+alert('Selamat datang di GoCut Mitra!');
 }
     function bukaDaftarMitra() {
   document.getElementById('login').classList.remove('active');

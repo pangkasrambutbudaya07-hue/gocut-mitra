@@ -206,14 +206,42 @@ function showPage(id,btn){
 }
 let online=false;
 async function toggleOnline() {
-  const { data, error } = await supabaseClient.rpc(
-    'gocut_get_partner_profile'
-  );
+  async function toggleOnline() {
+  const { data: profil, error: cekError } =
+    await supabaseClient.rpc('gocut_get_partner_profile');
 
-  if (error || !data || data.length === 0) {
-    alert('Gagal memeriksa status verifikasi.');
+  if (cekError || !profil || profil.length === 0) {
+    alert('Gagal memeriksa profil mitra.');
     return;
   }
+
+  if (profil[0].verification_status !== 'approved') {
+    alert('Akun belum diverifikasi admin.');
+    return;
+  }
+
+  const statusBaru = !online;
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_set_partner_online',
+    { p_online: statusBaru }
+  );
+
+  if (error) {
+    alert('Gagal mengubah status: ' + error.message);
+    return;
+  }
+
+  online = statusBaru;
+
+  document.getElementById('onlineLabel').textContent =
+    online ? 'ONLINE' : 'OFFLINE';
+
+  document.getElementById('onlineBtn').textContent =
+    online ? 'NONAKTIFKAN STATUS ONLINE' : 'AKTIFKAN STATUS ONLINE';
+
+  alert(data || 'Status berhasil diperbarui.');
+}
 
   if (data[0].verification_status !== 'approved') {
     alert('Akun belum diverifikasi admin.');

@@ -266,6 +266,60 @@ async function toggleOnline() {
     tombol.disabled = false;
   }
 }
+  async function muatPesananMasuk() {
+  const tempat = document.getElementById('daftarPesanan');
+
+  tempat.innerHTML = '<p class="muted">Memuat pesanan...</p>';
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_partner_available_orders'
+  );
+
+  if (error) {
+    tempat.innerHTML =
+      '<p class="muted">Gagal memuat pesanan: ' +
+      error.message + '</p>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    tempat.innerHTML =
+      '<p class="muted">Belum ada pesanan masuk.</p>';
+    return;
+  }
+
+  tempat.innerHTML = data.map(pesanan => `
+    <div class="card">
+      <h3>Pesanan Pelanggan</h3>
+      <p>Nama: ${pesanan.customer_name || '-'}</p>
+      <p>Jumlah orang: ${pesanan.people_count || 1}</p>
+      <p>Alamat: ${pesanan.service_address || pesanan.address || '-'}</p>
+      <p>Total: Rp${Number(pesanan.total_amount || 0).toLocaleString('id-ID')}</p>
+      <button onclick="terimaPesanan('${pesanan.id}')">
+        TERIMA PESANAN
+      </button>
+    </div>
+  `).join('');
+}
+  async function terimaPesanan(id) {
+  if (!confirm('Apakah Anda yakin ingin menerima pesanan ini?')) {
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_partner_accept_order',
+    { p_order_id: id }
+  );
+
+  if (error) {
+    alert('Gagal menerima pesanan: ' + error.message);
+    await muatPesananMasuk();
+    return;
+  }
+
+  alert(data || 'Pesanan berhasil diterima!');
+  await muatPesananMasuk();
+  }
 function submitTopup(){
 let amount=Number(document.getElementById('topupAmount').value);
 if(amount<10000){alert('Minimal top up Rp10.000');return;}

@@ -228,6 +228,40 @@ console.log("Koneksi GoCut Mitra siap");
 
 </body>
   <script>
+    async function simpanProfil() {
+  const nama = document.getElementById('profilNama').value.trim();
+  const wa = document.getElementById('profilWa').value.trim();
+  const alamat = document.getElementById('profilAlamat').value.trim();
+
+  if (!nama || !wa || !alamat) {
+    alert('Nama, WhatsApp, dan alamat wajib diisi.');
+    return;
+  }
+
+  const { data: { user }, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !user) {
+    alert('Silakan login kembali.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_save_partner_profile',
+    {
+      p_full_name: nama,
+      p_phone: wa,
+      p_address: alamat
+    }
+  );
+
+  if (error) {
+    alert('Gagal menyimpan profil: ' + error.message);
+    return;
+  }
+
+  alert(data || 'Profil berhasil disimpan.');
+    }
 async function loginMitra() {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;

@@ -262,6 +262,45 @@ console.log("Koneksi GoCut Mitra siap");
 
   alert(data || 'Profil berhasil disimpan.');
     }
+    async function muatProfil() {
+  const { data: { user }, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !user) return;
+
+  const { data: profil, error } = await supabaseClient
+    .from('gocut_profiles')
+    .select('full_name, phone')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    alert('Gagal memuat profil: ' + error.message);
+    return;
+  }
+
+  const { data: mitra, error: mitraError } = await supabaseClient
+    .from('gocut_partners')
+    .select('address, verification_status')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (mitraError) {
+    alert('Gagal memuat data mitra: ' + mitraError.message);
+    return;
+  }
+
+  document.getElementById('profilNama').value = profil?.full_name || '';
+  document.getElementById('profilWa').value = profil?.phone || '';
+  document.getElementById('profilAlamat').value = mitra?.address || '';
+
+  const status = mitra?.verification_status || 'pending';
+
+  document.getElementById('statusVerifikasi').textContent =
+    status === 'approved' ? 'TERVERIFIKASI' :
+    status === 'rejected' ? 'DITOLAK' :
+    'MENUNGGU VERIFIKASI';
+    }
 async function loginMitra() {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;

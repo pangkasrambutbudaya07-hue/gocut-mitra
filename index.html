@@ -268,22 +268,33 @@ console.log("Koneksi GoCut Mitra siap");
   alert(data || 'Profil berhasil disimpan.');
     }
     async function muatProfil() {
-  const { data: { user }, error: authError } =
-    await supabaseClient.auth.getUser();
-
-  if (authError || !user) return;
-
-  const { data: profil, error } = await supabaseClient
-    .from('gocut_profiles')
-    .select('full_name, phone')
-    .eq('id', user.id)
-    .maybeSingle();
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_get_partner_profile'
+  );
 
   if (error) {
     alert('Gagal memuat profil: ' + error.message);
     return;
   }
 
+  if (!data || data.length === 0) {
+    alert('Data profil mitra belum ditemukan.');
+    return;
+  }
+
+  const profil = data[0];
+
+  document.getElementById('profilNama').value = profil.full_name || '';
+  document.getElementById('profilWa').value = profil.phone || '';
+  document.getElementById('profilAlamat').value = profil.address || '';
+
+  const status = profil.verification_status || 'pending';
+
+  document.getElementById('statusVerifikasi').textContent =
+    status === 'approved' ? 'TERVERIFIKASI' :
+    status === 'rejected' ? 'DITOLAK' :
+    'MENUNGGU VERIFIKASI';
+}
   const { data: mitra, error: mitraError } = await supabaseClient
     .from('gocut_partners')
     .select('address, verification_status')

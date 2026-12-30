@@ -46,8 +46,18 @@ nav button.active{color:#e6b936}
 </header>
 
 <main>
+  <section class="page active" id="login">
+  <div class="card">
+    <h2 class="gold">Login GoCut Mitra</h2>
+    <label>Email</label>
+    <input type="email" id="email" placeholder="Masukkan email">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Masukkan password">
+    <button class="full" onclick="loginMitra()">MASUK</button>
+  </div>
+  </section>
 
-<section class="page active" id="home">
+<section class="page" id="home">
 <div class="card">
 <h2>Selamat datang, Mitra!</h2>
 <p class="muted">Siap menerima pesanan pangkas rambut hari ini?</p>
@@ -175,4 +185,25 @@ console.log("Koneksi GoCut Mitra siap");
 </script>
 
 </body>
+  <script>
+async function loginMitra() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    alert('Login gagal: ' + error.message);
+    return;
+  }
+
+  document.getElementById('login').classList.remove('active');
+  document.getElementById('home').classList.add('active');
+
+  alert('Selamat datang di GoCut Mitra!');
+}
+  </script>
 </html>

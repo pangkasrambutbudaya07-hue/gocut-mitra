@@ -312,39 +312,53 @@ async function toggleOnline() {
   `).join('');
 }
   async function muatPesananSaya() {
-  const tempat = document.getElementById('daftarPesananSaya');
+  const aktif = document.getElementById('daftarPesananAktif');
+  const riwayat = document.getElementById('daftarRiwayatPesanan');
 
-  tempat.innerHTML = '<p class="muted">Memuat pesanan saya...</p>';
+  aktif.innerHTML = '<p class="muted">Memuat pesanan...</p>';
+  riwayat.innerHTML = '<p class="muted">Memuat riwayat...</p>';
 
   const { data, error } = await supabaseClient.rpc(
     'gocut_partner_my_orders'
   );
 
   if (error) {
-    tempat.innerHTML = '<p class="muted">Gagal: ' + error.message + '</p>';
+    aktif.innerHTML = '<p class="muted">Gagal: ' + error.message + '</p>';
+    riwayat.innerHTML = '';
     return;
   }
 
-  if (!data || data.length === 0) {
-    tempat.innerHTML = '<p class="muted">Belum ada pesanan yang diterima.</p>';
-    return;
-  }
+  const daftar = data || [];
 
-  tempat.innerHTML = data.map(p => `
+  const buatKartu = p => `
     <div class="card">
-      <h3>Pesanan Saya</h3>
+      <h3>Pesanan Pelanggan</h3>
       <p>Nama: ${p.customer_name || '-'}</p>
       <p>WhatsApp: ${p.customer_phone || '-'}</p>
       <p>Jumlah orang: ${p.people_count || 1}</p>
       <p>Alamat: ${p.service_address || p.address || '-'}</p>
       <p>Patokan: ${p.notes || '-'}</p>
       <p>Total: Rp${Number(p.total_amount || 0).toLocaleString('id-ID')}</p>
-      <a href="https://wa.me/${(p.customer_phone || '').replace(/\D/g,'').replace(/^0/,'62')}" target="_blank">
-        HUBUNGI PELANGGAN
-      </a>
+      <p>Status: ${p.status}</p>
     </div>
-  `).join('');
-  }
+  `;
+
+  const pesananAktif = daftar.filter(p =>
+    !['completed', 'cancelled'].includes(p.status)
+  );
+
+  const pesananSelesai = daftar.filter(p =>
+    ['completed', 'cancelled'].includes(p.status)
+  );
+
+  aktif.innerHTML = pesananAktif.length
+    ? pesananAktif.map(buatKartu).join('')
+    : '<p class="muted">Belum ada pesanan aktif.</p>';
+
+  riwayat.innerHTML = pesananSelesai.length
+    ? pesananSelesai.map(buatKartu).join('')
+    : '<p class="muted">Belum ada riwayat pesanan.</p>';
+}
   async function terimaPesanan(id) {
   if (!confirm('Apakah Anda yakin ingin menerima pesanan ini?')) {
     return;

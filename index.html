@@ -205,10 +205,28 @@ function showPage(id,btn){
   }
 }
 let online=false;
-function toggleOnline(){
-online=!online;
-document.getElementById('onlineLabel').textContent=online?'ONLINE':'OFFLINE';
-document.getElementById('onlineBtn').textContent=online?'NONAKTIFKAN STATUS ONLINE':'AKTIFKAN STATUS ONLINE';
+async function toggleOnline() {
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_get_partner_profile'
+  );
+
+  if (error || !data || data.length === 0) {
+    alert('Gagal memeriksa status verifikasi.');
+    return;
+  }
+
+  if (data[0].verification_status !== 'approved') {
+    alert('Akun belum diverifikasi admin.');
+    return;
+  }
+
+  online = !online;
+
+  document.getElementById('onlineLabel').textContent =
+    online ? 'ONLINE' : 'OFFLINE';
+
+  document.getElementById('onlineBtn').textContent =
+    online ? 'NONAKTIFKAN STATUS ONLINE' : 'AKTIFKAN STATUS ONLINE';
 }
 function submitTopup(){
 let amount=Number(document.getElementById('topupAmount').value);

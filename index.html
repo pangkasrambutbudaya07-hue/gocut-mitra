@@ -81,7 +81,9 @@ nav button.active{color:#e6b936}
     <input type="password" id="passwordDaftar" placeholder="Minimal 6 karakter">
 
     <button class="full" onclick="daftarMitra()">DAFTAR SEKARANG</button>
-
+    <button class="full outline" onclick="kirimUlangKonfirmasi()">
+  KIRIM ULANG EMAIL KONFIRMASI
+     </button>
     <button class="full outline" onclick="kembaliLogin()">KEMBALI KE LOGIN</button>
   </div>
 </section>
@@ -339,6 +341,29 @@ function kembaliLogin() {
 
   alert('Pendaftaran berhasil. Akun menunggu verifikasi admin.');
   kembaliLogin();
+    }
+    async function kirimUlangKonfirmasi() {
+  const email = document.getElementById('emailDaftar').value.trim();
+
+  if (!email) {
+    alert('Masukkan email pendaftaran terlebih dahulu!');
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.resend({
+    type: 'signup',
+    email: email,
+    options: {
+      emailRedirectTo: 'https://pangkasrambutbudaya07-hue.github.io/gocut-mitra/'
+    }
+  });
+
+  if (error) {
+    alert('Gagal mengirim ulang: ' + error.message);
+    return;
+  }
+
+  alert('Email konfirmasi berhasil diminta. Periksa Inbox dan Spam.');
     }
   </script>
 </html>

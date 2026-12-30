@@ -89,36 +89,42 @@ nav button.active{color:#e6b936}
 </section>
 
 <section class="page" id="home">
-<div class="card">
-<h2>Selamat datang, Mitra!</h2>
-<p class="muted">Siap menerima pesanan pangkas rambut hari ini?</p>
-<button class="full" id="onlineBtn" onclick="toggleOnline()">AKTIFKAN STATUS ONLINE</button>
-</div>
-
-<div class="card">
-<div class="muted">Saldo GoCut Anda</div>
-<div class="balance">Rp0</div>
-<button onclick="showPage('wallet')">LIHAT SALDO</button>
-</div>
-
-<div class="grid">
-<div class="stat"><span class="muted">Pesanan hari ini</span><strong>0</strong></div>
-<div class="stat"><span class="muted">Rating mitra</span><strong>⭐ 0.0</strong></div>
-</div>
-
-<div class="card">
-<h3>Informasi Komisi</h3>
-<div class="gold">10% dari setiap pesanan selesai</div>
-<p class="muted">Contoh: potong rambut Rp30.000, komisi GoCut Rp3.000.</p>
-</div>
-<div class="card">
-  <h3>Pesanan Tersedia</h3>
-  <p class="muted">Pesanan pelanggan yang bisa Anda terima akan muncul di sini.</p>
-  <button class="full" onclick="muatPesanan()">CARI PESANAN</button>
-  <div id="daftarPesanan">
-    <p class="muted">Belum ada pesanan yang dimuat.</p>
+  <div class="card">
+    <h2>Selamat datang, Mitra!</h2>
+    <p class="muted">Siap menerima pesanan pangkas rambut hari ini?</p>
+    <button class="full" id="onlineBtn" onclick="toggleOnline()">AKTIFKAN STATUS ONLINE</button>
   </div>
-</div>
+
+  <div class="card">
+    <div class="muted">Saldo GoCut Anda</div>
+    <div class="balance">Rp0</div>
+    <button onclick="showPage('wallet')">LIHAT SALDO</button>
+  </div>
+
+  <div class="grid">
+    <div class="stat">
+      <span class="muted">Pesanan hari ini</span>
+      <strong>0</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Rating mitra</span>
+      <strong>⭐ 0.0</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Pesanan Masuk</h3>
+    <p class="muted">Pesanan pelanggan yang tersedia akan muncul di sini.</p>
+    <div id="daftarPesanan">
+      <p class="muted">Memuat pesanan...</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Informasi Komisi</h3>
+    <div class="gold">10% dari setiap pesanan selesai</div>
+    <p class="muted">Contoh: potong rambut Rp30.000, komisi GoCut Rp3.000.</p>
+  </div>
 </section>
 
 <section class="page" id="orders">

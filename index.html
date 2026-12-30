@@ -155,19 +155,30 @@ nav button.active{color:#e6b936}
 </section>
 
 <section class="page" id="profile">
-<h2>Profil Mitra</h2>
-<div class="card">
-<label>Nama Lengkap</label>
-<input placeholder="Nama mitra">
-<label>Nomor WhatsApp</label>
-<input type="tel" placeholder="08xxxxxxxxxx">
-<label>Alamat</label>
-<textarea placeholder="Alamat tempat tinggal"></textarea>
-<label>Status Verifikasi</label>
-<div class="status">BELUM DIVERIFIKASI</div>
-<p class="muted">Lengkapi data untuk proses verifikasi mitra.</p>
-<button class="full" onclick="alert('Profil akan dapat disimpan setelah database terhubung.')">SIMPAN PROFIL</button>
-</div>
+  <h2>Profil Mitra</h2>
+  <div class="card">
+    <label>Nama Lengkap</label>
+    <input id="profilNama" type="text" placeholder="Nama lengkap">
+
+    <label>Nomor WhatsApp</label>
+    <input id="profilWa" type="tel" placeholder="08xxxxxxxxxx">
+
+    <label>Alamat</label>
+    <textarea id="profilAlamat" placeholder="Alamat tempat tinggal"></textarea>
+
+    <label>Status Verifikasi</label>
+    <div class="status" id="statusVerifikasi">
+      BELUM DIVERIFIKASI
+    </div>
+
+    <p class="muted" id="pesanProfil">
+      Lengkapi data untuk proses verifikasi mitra.
+    </p>
+
+    <button class="full" onclick="simpanProfil()">
+      SIMPAN PROFIL
+    </button>
+  </div>
 </section>
 
 </main>

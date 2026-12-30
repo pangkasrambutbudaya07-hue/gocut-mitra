@@ -203,58 +203,54 @@ function showPage(id,btn){
   if(id === 'profile'){
     muatProfil();
   }
-}
-let online=false;
+}let online = false;
+
 async function toggleOnline() {
-  async function toggleOnline() {
-  const { data: profil, error: cekError } =
-    await supabaseClient.rpc('gocut_get_partner_profile');
+  const tombol = document.getElementById('onlineBtn');
+  tombol.disabled = true;
 
-  if (cekError || !profil || profil.length === 0) {
-    alert('Gagal memeriksa profil mitra.');
-    return;
+  try {
+    const { data: profil, error: cekError } =
+      await supabaseClient.rpc('gocut_get_partner_profile');
+
+    if (cekError || !profil || profil.length === 0) {
+      alert('Gagal memeriksa profil mitra.');
+      return;
+    }
+
+    if (profil[0].verification_status !== 'approved') {
+      alert('Akun belum diverifikasi admin.');
+      return;
+    }
+
+    const statusBaru = !online;
+
+    const { data, error } = await supabaseClient.rpc(
+      'gocut_set_partner_online',
+      { p_online: statusBaru }
+    );
+
+    if (error) {
+      alert('Gagal mengubah status: ' + error.message);
+      return;
+    }
+
+    online = statusBaru;
+
+    document.getElementById('onlineLabel').textContent =
+      online ? 'ONLINE' : 'OFFLINE';
+
+    tombol.textContent = online
+      ? 'NONAKTIFKAN STATUS ONLINE'
+      : 'AKTIFKAN STATUS ONLINE';
+
+    alert(data || 'Status berhasil diperbarui.');
+
+  } catch (err) {
+    alert('Terjadi kesalahan: ' + err.message);
+  } finally {
+    tombol.disabled = false;
   }
-
-  if (profil[0].verification_status !== 'approved') {
-    alert('Akun belum diverifikasi admin.');
-    return;
-  }
-
-  const statusBaru = !online;
-
-  const { data, error } = await supabaseClient.rpc(
-    'gocut_set_partner_online',
-    { p_online: statusBaru }
-  );
-
-  if (error) {
-    alert('Gagal mengubah status: ' + error.message);
-    return;
-  }
-
-  online = statusBaru;
-
-  document.getElementById('onlineLabel').textContent =
-    online ? 'ONLINE' : 'OFFLINE';
-
-  document.getElementById('onlineBtn').textContent =
-    online ? 'NONAKTIFKAN STATUS ONLINE' : 'AKTIFKAN STATUS ONLINE';
-
-  alert(data || 'Status berhasil diperbarui.');
-}
-
-  if (data[0].verification_status !== 'approved') {
-    alert('Akun belum diverifikasi admin.');
-    return;
-  }
-
-  online = !online;
-
-  document.getElementById('onlineLabel').textContent =
-    online ? 'ONLINE' : 'OFFLINE';
-
-  document.getElementById('onlineBtn').textContent =
-    online ? 'NONAKTIFKAN STATUS ONLINE' : 'AKTIFKAN STATUS ONLINE';
 }
 function submitTopup(){
 let amount=Number(document.getElementById('topupAmount').value);

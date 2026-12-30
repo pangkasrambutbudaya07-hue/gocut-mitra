@@ -295,28 +295,7 @@ console.log("Koneksi GoCut Mitra siap");
     status === 'rejected' ? 'DITOLAK' :
     'MENUNGGU VERIFIKASI';
 }
-  const { data: mitra, error: mitraError } = await supabaseClient
-    .from('gocut_partners')
-    .select('address, verification_status')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  if (mitraError) {
-    alert('Gagal memuat data mitra: ' + mitraError.message);
-    return;
-  }
-
-  document.getElementById('profilNama').value = profil?.full_name || '';
-  document.getElementById('profilWa').value = profil?.phone || '';
-  document.getElementById('profilAlamat').value = mitra?.address || '';
-
-  const status = mitra?.verification_status || 'pending';
-
-  document.getElementById('statusVerifikasi').textContent =
-    status === 'approved' ? 'TERVERIFIKASI' :
-    status === 'rejected' ? 'DITOLAK' :
-    'MENUNGGU VERIFIKASI';
-    }
+  
 async function loginMitra() {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;

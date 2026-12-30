@@ -49,13 +49,42 @@ nav button.active{color:#e6b936}
   <section class="page active" id="login">
   <div class="card">
     <h2 class="gold">Login GoCut Mitra</h2>
+
     <label>Email</label>
     <input type="email" id="email" placeholder="Masukkan email">
+
     <label>Password</label>
     <input type="password" id="password" placeholder="Masukkan password">
+
     <button class="full" onclick="loginMitra()">MASUK</button>
+
+    <button class="full outline" onclick="bukaDaftarMitra()">
+      DAFTAR JADI MITRA
+    </button>
   </div>
-  </section>
+</section>
+
+<section class="page" id="daftar">
+  <div class="card">
+    <h2 class="gold">Pendaftaran Mitra GoCut</h2>
+
+    <label>Nama lengkap</label>
+    <input type="text" id="namaMitra" placeholder="Nama lengkap">
+
+    <label>Nomor WhatsApp</label>
+    <input type="tel" id="waMitra" placeholder="08xxxxxxxxxx">
+
+    <label>Email</label>
+    <input type="email" id="emailDaftar" placeholder="Email aktif">
+
+    <label>Password</label>
+    <input type="password" id="passwordDaftar" placeholder="Minimal 6 karakter">
+
+    <button class="full" onclick="daftarMitra()">DAFTAR SEKARANG</button>
+
+    <button class="full outline" onclick="kembaliLogin()">KEMBALI KE LOGIN</button>
+  </div>
+</section>
 
 <section class="page" id="home">
 <div class="card">
@@ -190,6 +219,11 @@ async function loginMitra() {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
 
+  if (!email || !password) {
+    alert('Email dan password wajib diisi!');
+    return;
+  }
+
   const { data, error } = await supabaseClient.auth.signInWithPassword({
     email,
     password
@@ -200,10 +234,111 @@ async function loginMitra() {
     return;
   }
 
+  const user = data.user;
+
+  const { data: profil, error: cekError } = await supabaseClient
+    .from('gocut_profiles')
+    .select('id, role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (cekError) {
+    alert('Gagal memeriksa profil: ' + cekError.message);
+    return;
+  }
+
+  if (!profil) {
+    const nama = user.user_metadata.full_name;
+    const wa = user.user_metadata.phone;
+
+    if (!nama || !wa) {
+      alert('Data pendaftaran belum lengkap. Hubungi admin GoCut.');
+      return;
+    }
+
+    const { error: buatError } = await supabaseClient.rpc(
+      'gocut_create_profile',
+      {
+        p_full_name: nama,
+        p_phone: wa,
+        p_role: 'partner'
+      }
+    );
+
+    if (buatError) {
+      alert('Gagal membuat profil mitra: ' + buatError.message);
+      return;
+    }
+  }
+
   document.getElementById('login').classList.remove('active');
   document.getElementById('home').classList.add('active');
 
   alert('Selamat datang di GoCut Mitra!');
 }
+    function bukaDaftarMitra() {
+  document.getElementById('login').classList.remove('active');
+  document.getElementById('daftar').classList.add('active');
+}
+
+function kembaliLogin() {
+  document.getElementById('daftar').classList.remove('active');
+  document.getElementById('login').classList.add('active');
+}
+    async function daftarMitra() {
+  const nama = document.getElementById('namaMitra').value.trim();
+  const wa = document.getElementById('waMitra').value.trim();
+  const email = document.getElementById('emailDaftar').value.trim();
+  const password = document.getElementById('passwordDaftar').value;
+
+  if (!nama || !wa || !email || !password) {
+    alert('Semua kolom wajib diisi!');
+    return;
+  }
+
+  if (password.length < 6) {
+    alert('Password minimal 6 karakter!');
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+  email: email,
+  password: password,
+  options: {
+    data: {
+      full_name: nama,
+      phone: wa
+    }
+  }
+});
+
+  if (error) {
+    alert('Pendaftaran gagal: ' + error.message);
+    return;
+  }
+
+  if (!data.session) {
+    alert('Akun berhasil didaftarkan. Silakan cek email untuk konfirmasi, lalu login. Profil mitra akan dibuat setelah login.');
+    kembaliLogin();
+    return;
+  }
+
+  const { error: profileError } = await supabaseClient.rpc(
+    'gocut_create_profile',
+    {
+      p_full_name: nama,
+      p_phone: wa,
+      p_role: 'partner'
+    }
+  );
+
+  if (profileError) {
+    alert('Akun Auth dibuat, tetapi profil gagal disimpan: ' + profileError.message);
+    return;
+  }
+
+  alert('Pendaftaran berhasil. Akun menunggu verifikasi admin.');
+  kembaliLogin();
+    }
   </script>
 </html>

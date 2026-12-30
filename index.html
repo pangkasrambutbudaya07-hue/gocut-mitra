@@ -159,5 +159,20 @@ if(amount<10000){alert('Minimal top up Rp10.000');return;}
 alert('Tampilan pengajuan siap. Fitur top up sungguhan akan aktif setelah database dihubungkan.');
 }
 </script>
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://jfiouyyyadpkvvdvnbgc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tIBdXI2mM8XOQfprBmTi2w_vI8taKEp";
+
+const { createClient } = supabase;
+const supabaseClient = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+console.log("Koneksi GoCut Mitra siap");
+</script>
+
 </body>
 </html>

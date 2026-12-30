@@ -7,44 +7,157 @@
 <title>GoCut Mitra</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#101010;color:white}
-header{background:#171717;padding:25px 20px;text-align:center;border-bottom:2px solid #d4a62a}
-.logo{font-size:34px;font-weight:900;color:#e6b936}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif;padding-bottom:85px}
+header{background:#191919;padding:18px 20px;border-bottom:1px solid #393020;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:900;color:#e6b936}
 .logo span{color:white}
-header p{color:#bbb;margin-bottom:0}
-main{padding:22px;max-width:480px;margin:auto}
-.card{background:#202020;padding:22px;border-radius:15px;margin-bottom:18px}
-h2{margin-top:0;color:#e6b936}
-p{color:#ccc;line-height:1.5}
-input{width:100%;padding:14px;margin:8px 0 14px;border-radius:8px;border:1px solid #555;background:#292929;color:white;font-size:15px}
-button{width:100%;padding:14px;border:0;border-radius:8px;background:#d4a62a;color:#111;font-weight:bold;font-size:16px}
-.note{text-align:center;font-size:12px;color:#888}
+.small{font-size:12px;color:#aaa}
+main{max-width:550px;margin:auto;padding:18px}
+.page{display:none}
+.page.active{display:block}
+.card{background:#202020;padding:18px;border-radius:14px;margin-bottom:15px;border:1px solid #333}
+h2{font-size:19px;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 8px}
+.gold{color:#e6b936}
+.muted{color:#aaa;font-size:13px;line-height:1.5}
+.balance{font-size:30px;font-weight:bold;margin:12px 0}
+button{border:0;border-radius:9px;padding:12px;background:#d4a62a;color:#111;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.full{width:100%}
+.outline{background:transparent;border:1px solid #d4a62a;color:#e6b936}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#292929;padding:15px;border-radius:12px}
+.stat strong{display:block;font-size:21px;margin-top:8px}
+input,textarea,select{width:100%;padding:13px;background:#292929;color:white;border:1px solid #555;border-radius:8px;margin:8px 0 15px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#191919;border-top:1px solid #444;display:flex;justify-content:space-around;padding:12px 3px;z-index:5}
+nav button{background:transparent;color:#aaa;padding:7px 4px;font-size:11px}
+nav button.active{color:#e6b936}
+.status{display:inline-block;padding:6px 10px;background:#34301f;color:#e6b936;border-radius:20px;font-size:12px}
 </style>
 </head>
 <body>
+
 <header>
+<div>
 <div class="logo">Go<span>Cut</span></div>
-<p>APLIKASI MITRA BARBER PANGGILAN</p>
+<div class="small">DASHBOARD MITRA</div>
+</div>
+<div class="status" id="onlineLabel">OFFLINE</div>
 </header>
+
 <main>
+
+<section class="page active" id="home">
 <div class="card">
-<h2>Selamat Datang, Mitra!</h2>
-<p>Gabung bersama GoCut dan dapatkan pelanggan pangkas rambut panggilan di sekitar Anda.</p>
+<h2>Selamat datang, Mitra!</h2>
+<p class="muted">Siap menerima pesanan pangkas rambut hari ini?</p>
+<button class="full" id="onlineBtn" onclick="toggleOnline()">AKTIFKAN STATUS ONLINE</button>
+</div>
+
+<div class="card">
+<div class="muted">Saldo GoCut Anda</div>
+<div class="balance">Rp0</div>
+<button onclick="showPage('wallet')">LIHAT SALDO</button>
+</div>
+
+<div class="grid">
+<div class="stat"><span class="muted">Pesanan hari ini</span><strong>0</strong></div>
+<div class="stat"><span class="muted">Rating mitra</span><strong>⭐ 0.0</strong></div>
+</div>
+
+<div class="card">
+<h3>Informasi Komisi</h3>
+<div class="gold">10% dari setiap pesanan selesai</div>
+<p class="muted">Contoh: potong rambut Rp30.000, komisi GoCut Rp3.000.</p>
+</div>
+</section>
+
+<section class="page" id="orders">
+<h2>Pesanan Masuk</h2>
+<div class="card">
+<h3>Belum ada pesanan</h3>
+<p class="muted">Pesanan pelanggan akan muncul di halaman ini ketika sistem sudah terhubung.</p>
+</div>
+<h2>Riwayat Pesanan</h2>
+<div class="card"><p class="muted">Belum ada riwayat pesanan.</p></div>
+</section>
+
+<section class="page" id="wallet">
+<h2>Dompet Mitra</h2>
+<div class="card">
+<div class="muted">Saldo GoCut</div>
+<div class="balance">Rp0</div>
+<button class="full" onclick="showPage('topup')">TOP UP SALDO</button>
 </div>
 <div class="card">
-<h2>Masuk Mitra</h2>
+<h3>Ketentuan Komisi</h3>
+<p class="muted">Komisi platform sebesar 10% dari nilai pesanan akan dipotong setelah pesanan selesai.</p>
+</div>
+</section>
+
+<section class="page" id="topup">
+<h2>Top Up Saldo</h2>
+<div class="card">
+<p class="muted">Masukkan jumlah saldo yang ingin ditambahkan.</p>
+<label>Jumlah Top Up</label>
+<input type="number" id="topupAmount" min="10000" placeholder="Minimal Rp10.000">
+<button class="full" onclick="submitTopup()">AJUKAN TOP UP</button>
+<p class="muted">Permintaan dan bukti pembayaran akan diproses setelah sistem pembayaran terhubung.</p>
+</div>
+</section>
+
+<section class="page" id="transactions">
+<h2>Riwayat Transaksi</h2>
+<div class="card">
+<p class="muted">Belum ada transaksi saldo.</p>
+</div>
+</section>
+
+<section class="page" id="profile">
+<h2>Profil Mitra</h2>
+<div class="card">
+<label>Nama Lengkap</label>
+<input placeholder="Nama mitra">
 <label>Nomor WhatsApp</label>
-<input type="tel" placeholder="Masukkan nomor WhatsApp">
-<label>Kata Sandi</label>
-<input type="password" placeholder="Masukkan kata sandi">
-<button onclick="alert('Fitur masuk akan diaktifkan setelah database terhubung.')">MASUK</button>
+<input type="tel" placeholder="08xxxxxxxxxx">
+<label>Alamat</label>
+<textarea placeholder="Alamat tempat tinggal"></textarea>
+<label>Status Verifikasi</label>
+<div class="status">BELUM DIVERIFIKASI</div>
+<p class="muted">Lengkapi data untuk proses verifikasi mitra.</p>
+<button class="full" onclick="alert('Profil akan dapat disimpan setelah database terhubung.')">SIMPAN PROFIL</button>
 </div>
-<div class="card">
-<h2>Belum menjadi mitra?</h2>
-<p>Daftarkan diri Anda sebagai mitra GoCut dan mulai menerima pesanan pelanggan.</p>
-<button onclick="alert('Pendaftaran mitra akan segera tersedia.')">DAFTAR MITRA</button>
-</div>
-<p class="note">GoCut Mitra © 2026</p>
+</section>
+
 </main>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">⌂<br>Beranda</button>
+<button onclick="showPage('orders',this)">▣<br>Pesanan</button>
+<button onclick="showPage('wallet',this)">Rp<br>Saldo</button>
+<button onclick="showPage('transactions',this)">↻<br>Transaksi</button>
+<button onclick="showPage('profile',this)">●<br>Profil</button>
+</nav>
+
+<script>
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+else document.querySelectorAll('nav button')[2].classList.add('active');
+}
+let online=false;
+function toggleOnline(){
+online=!online;
+document.getElementById('onlineLabel').textContent=online?'ONLINE':'OFFLINE';
+document.getElementById('onlineBtn').textContent=online?'NONAKTIFKAN STATUS ONLINE':'AKTIFKAN STATUS ONLINE';
+}
+function submitTopup(){
+let amount=Number(document.getElementById('topupAmount').value);
+if(amount<10000){alert('Minimal top up Rp10.000');return;}
+alert('Tampilan pengajuan siap. Fitur top up sungguhan akan aktif setelah database dihubungkan.');
+}
+</script>
 </body>
 </html>

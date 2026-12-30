@@ -340,6 +340,19 @@ console.log("Koneksi GoCut Mitra siap");
     status === 'approved' ? 'TERVERIFIKASI' :
     status === 'rejected' ? 'DITOLAK' :
     'MENUNGGU VERIFIKASI';
+
+  const { data: statusOnline, error: onlineError } =
+    await supabaseClient.rpc('gocut_get_partner_online');
+
+  if (!onlineError) {
+    online = statusOnline === true;
+
+    document.getElementById('onlineLabel').textContent =
+      online ? 'ONLINE' : 'OFFLINE';
+
+    document.getElementById('onlineBtn').textContent =
+      online ? 'NONAKTIFKAN STATUS ONLINE' : 'AKTIFKAN STATUS ONLINE';
+  }
 }
   
 async function loginMitra() {

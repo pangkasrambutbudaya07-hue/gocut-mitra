@@ -111,7 +111,13 @@ nav button.active{color:#e6b936}
       <strong>⭐ 0.0</strong>
     </div>
   </div>
-
+<div class="card">
+  <h3>Pesanan Saya</h3>
+  <p class="muted">Pesanan yang sudah diterima oleh mitra.</p>
+  <div id="daftarPesananSaya">
+    <p class="muted">Memuat pesanan saya...</p>
+  </div>
+</div>
   <div class="card">
     <h3>Pesanan Masuk</h3>
     <p class="muted">Pesanan pelanggan yang tersedia akan muncul di sini.</p>
@@ -306,6 +312,40 @@ async function toggleOnline() {
     </div>
   `).join('');
 }
+  async function muatPesananSaya() {
+  const tempat = document.getElementById('daftarPesananSaya');
+
+  tempat.innerHTML = '<p class="muted">Memuat pesanan saya...</p>';
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_partner_my_orders'
+  );
+
+  if (error) {
+    tempat.innerHTML = '<p class="muted">Gagal: ' + error.message + '</p>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    tempat.innerHTML = '<p class="muted">Belum ada pesanan yang diterima.</p>';
+    return;
+  }
+
+  tempat.innerHTML = data.map(p => `
+    <div class="card">
+      <h3>Pesanan Saya</h3>
+      <p>Nama: ${p.customer_name || '-'}</p>
+      <p>WhatsApp: ${p.customer_phone || '-'}</p>
+      <p>Jumlah orang: ${p.people_count || 1}</p>
+      <p>Alamat: ${p.service_address || p.address || '-'}</p>
+      <p>Patokan: ${p.notes || '-'}</p>
+      <p>Total: Rp${Number(p.total_amount || 0).toLocaleString('id-ID')}</p>
+      <a href="https://wa.me/${(p.customer_phone || '').replace(/\D/g,'').replace(/^0/,'62')}" target="_blank">
+        HUBUNGI PELANGGAN
+      </a>
+    </div>
+  `).join('');
+  }
   async function terimaPesanan(id) {
   if (!confirm('Apakah Anda yakin ingin menerima pesanan ini?')) {
     return;

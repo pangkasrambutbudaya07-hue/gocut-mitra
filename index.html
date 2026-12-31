@@ -315,7 +315,8 @@ async function toggleOnline() {
     </div>
   `).join('');
 }
-  async function muatPesananSaya() {
+  
+async function muatPesananSaya() {
   const aktif = document.getElementById('daftarPesananAktif');
   const riwayat = document.getElementById('daftarRiwayatPesanan');
 
@@ -342,47 +343,14 @@ async function toggleOnline() {
     cancelled: 'Dibatalkan'
   };
 
-  function kartu(p) {
+  function kartu(p, tombol = '') {
     const tombolBayar =
       p.status === 'completed' && p.payment_status !== 'paid'
       ? `<button onclick="konfirmasiPembayaranTunai('${p.id}')">
-           KONFIRMASI PEMBAYARAN TUNAI
-         </button>`
+          KONFIRMASI PEMBAYARAN TUNAI
+        </button>`
       : '';
 
-    return `
-      <div class="card">
-        <h3>Pesanan Pelanggan</h3>
-        <p>Nama: ${p.customer_name || '-'}</p>
-        <p>WhatsApp: ${p.customer_phone || '-'}</p>
-        <p>Jumlah orang: ${p.people_count || 1}</p>
-        <p>Alamat: ${p.service_address || p.address || '-'}</p>
-        <p>Total: Rp${Number(p.total_amount || 0).toLocaleString('id-ID')}</p>
-        <p>Status: ${namaStatus[p.status] || p.status}</p>
-        <p>Pembayaran: ${p.payment_status === 'paid' ? 'Sudah dibayar' : 'Belum dibayar'}</p>
-        ${tombolBayar}
-      </div>
-    `;
-  }
-
-  const aktifData = daftar.filter(p =>
-    !['completed', 'cancelled'].includes(p.status)
-  );
-
-  const riwayatData = daftar.filter(p =>
-    ['completed', 'cancelled'].includes(p.status)
-  );
-
-  aktif.innerHTML = aktifData.length
-    ? aktifData.map(kartu).join('')
-    : '<p class="muted">Belum ada pesanan aktif.</p>';
-
-  riwayat.innerHTML = riwayatData.length
-    ? riwayatData.map(kartu).join('')
-    : '<p class="muted">Belum ada riwayat pesanan.</p>';
-}
-
-  function kartu(p, tombol = '') {
     return `
       <div class="card">
         <h3>Pesanan Pelanggan</h3>
@@ -393,7 +361,9 @@ async function toggleOnline() {
         <p>Patokan: ${p.notes || '-'}</p>
         <p>Total: Rp${Number(p.total_amount || 0).toLocaleString('id-ID')}</p>
         <p>Status: ${namaStatus[p.status] || p.status}</p>
+        <p>Pembayaran: ${p.payment_status === 'paid' ? 'Sudah dibayar' : 'Belum dibayar'}</p>
         ${tombol}
+        ${tombolBayar}
       </div>
     `;
   }
@@ -448,6 +418,31 @@ async function updateStatusPesanan(id, status) {
   alert('Status pesanan berhasil diperbarui.');
   await muatPesananSaya();
 }
+
+async function konfirmasiPembayaranTunai(id) {
+  if (!confirm('Pastikan uang tunai sudah diterima. Lanjutkan?')) {
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_partner_confirm_cash_payment',
+    { p_order_id: id }
+  );
+
+  if (error) {
+    alert('Gagal konfirmasi pembayaran: ' + error.message);
+    return;
+  }
+
+  if (data !== true) {
+    alert('Pembayaran gagal dikonfirmasi.');
+    return;
+  }
+
+  alert('Pembayaran berhasil dikonfirmasi!');
+  await muatPesananSaya();
+}
+
   async function terimaPesanan(id) {
   if (!confirm('Apakah Anda yakin ingin menerima pesanan ini?')) {
     return;

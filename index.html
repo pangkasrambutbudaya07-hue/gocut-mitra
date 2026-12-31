@@ -1,271 +1,292 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GoCut Mitra</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif;padding-bottom:85px}
-header{background:#191919;padding:18px 20px;border-bottom:1px solid #393020;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:27px;font-weight:900;color:#e6b936}
-.logo span{color:white}
-.small{font-size:12px;color:#aaa}
-main{max-width:550px;margin:auto;padding:18px}
-.page{display:none}
-.page.active{display:block}
-.card{background:#202020;padding:18px;border-radius:14px;margin-bottom:15px;border:1px solid #333}
-h2{font-size:19px;margin:0 0 14px}
-h3{font-size:15px;margin:0 0 8px}
-.gold{color:#e6b936}
-.muted{color:#aaa;font-size:13px;line-height:1.5}
-.balance{font-size:30px;font-weight:bold;margin:12px 0}
-button{border:0;border-radius:9px;padding:12px;background:#d4a62a;color:#111;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-.full{width:100%}
-.outline{background:transparent;border:1px solid #d4a62a;color:#e6b936}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:#292929;padding:15px;border-radius:12px}
-.stat strong{display:block;font-size:21px;margin-top:8px}
-input,textarea,select{width:100%;padding:13px;background:#292929;color:white;border:1px solid #555;border-radius:8px;margin:8px 0 15px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#191919;border-top:1px solid #444;display:flex;justify-content:space-around;padding:12px 3px;z-index:5}
-nav button{background:transparent;color:#aaa;padding:7px 4px;font-size:11px}
-nav button.active{color:#e6b936}
-.status{display:inline-block;padding:6px 10px;background:#34301f;color:#e6b936;border-radius:20px;font-size:12px}
-</style>
-</head>
-<body>
-
-<header>
-<div>
-<div class="logo">Go<span>Cut</span></div>
-<div class="small">DASHBOARD MITRA</div>
-</div>
-<div class="status" id="onlineLabel">OFFLINE</div>
-</header>
-
-<main>
-  <section class="page active" id="login">
-  <div class="card">
-    <h2 class="gold">Login GoCut Mitra</h2>
-
-    <label>Email</label>
-    <input type="email" id="email" placeholder="Masukkan email">
-
-    <label>Password</label>
-    <input type="password" id="password" placeholder="Masukkan password">
-
-    <button class="full" onclick="loginMitra()">MASUK</button>
-
-    <button class="full outline" onclick="bukaDaftarMitra()">
-      DAFTAR JADI MITRA
-    </button>
-  </div>
-</section>
-
-<section class="page" id="daftar">
-  <div class="card">
-    <h2 class="gold">Pendaftaran Mitra GoCut</h2>
-
-    <label>Nama lengkap</label>
-    <input type="text" id="namaMitra" placeholder="Nama lengkap">
-
-    <label>Nomor WhatsApp</label>
-    <input type="tel" id="waMitra" placeholder="08xxxxxxxxxx">
-
-    <label>Email</label>
-    <input type="email" id="emailDaftar" placeholder="Email aktif">
-
-    <label>Password</label>
-    <input type="password" id="passwordDaftar" placeholder="Minimal 6 karakter">
-
-    <button class="full" onclick="daftarMitra()">DAFTAR SEKARANG</button>
-    <button class="full outline" onclick="kirimUlangKonfirmasi()">
-  KIRIM ULANG EMAIL KONFIRMASI
-     </button>
-    <button class="full outline" onclick="kembaliLogin()">KEMBALI KE LOGIN</button>
-  </div>
-</section>
-
-<section class="page" id="home">
-  <div class="card">
-    <h2>Selamat datang, Mitra!</h2>
-    <p class="muted">Siap menerima pesanan pangkas rambut hari ini?</p>
-    <button class="full" id="onlineBtn" onclick="toggleOnline()">AKTIFKAN STATUS ONLINE</button>
-  </div>
-
-  <div class="card">
-    <div class="muted">Saldo GoCut Anda</div>
-    <div class="balance">Rp0</div>
-    <button onclick="showPage('wallet')">LIHAT SALDO</button>
-  </div>
-
-  <div class="grid">
-    <div class="stat">
-      <span class="muted">Pesanan hari ini</span>
-      <strong>0</strong>
-    </div>
-    <div class="stat">
-      <span class="muted">Rating mitra</span>
-      <strong>⭐ 0.0</strong>
-    </div>
-  </div>
-<div class="card">
-  <h3>Pesanan Saya</h3>
-  <p class="muted">Pesanan yang sudah diterima oleh mitra.</p>
-  <div id="daftarPesananSaya">
-    <p class="muted">Memuat pesanan saya...</p>
-  </div>
-</div>
-  <div class="card">
-    <h3>Pesanan Masuk</h3>
-    <p class="muted">Pesanan pelanggan yang tersedia akan muncul di sini.</p>
-    <div id="daftarPesanan">
-      <p class="muted">Memuat pesanan...</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>Informasi Komisi</h3>
-    <div class="gold">10% dari setiap pesanan selesai</div>
-    <p class="muted">Contoh: potong rambut Rp30.000, komisi GoCut Rp3.000.</p>
-  </div>
-</section>
-
-<section class="page" id="orders">
-  <h2>Pesanan Saya</h2>
-  <div id="daftarPesananAktif">
-    <p class="muted">Memuat pesanan...</p>
-  </div>
-
-  <h2>Riwayat Pesanan</h2>
-  <div id="daftarRiwayatPesanan">
-    <p class="muted">Memuat riwayat...</p>
-  </div>
-</section>
-
-<section class="page" id="wallet">
-  <h2>Dompet Mitra</h2>
-
-  <div class="card">
-    <div class="muted">Saldo GoCut</div>
-    <div class="balance" id="saldoGoCut">Memuat saldo...</div>
-    <button class="full" onclick="showPage('topup')">
-      TOP UP SALDO
-    </button>
-  </div>
-
-  <div class="card">
-    <h3>Ketentuan Komisi</h3>
-    <p class="muted">
-      Komisi platform sebesar 10% dari nilai pesanan akan dipotong setelah pesanan selesai.
-    </p>
-  </div>
-</section>
-
-<section class="page" id="topup">
-<h2>Top Up Saldo</h2>
-<div class="card">
-<p class="muted">Masukkan jumlah saldo yang ingin ditambahkan.</p>
-<label>Jumlah Top Up</label>
-<input type="number" id="topupAmount" min="10000" placeholder="Minimal Rp10.000">
-<button class="full" onclick="submitTopup()">AJUKAN TOP UP</button>
-<p class="muted">Permintaan dan bukti pembayaran akan diproses setelah sistem pembayaran terhubung.</p>
-</div>
-</section>
-
-<section class="page" id="transactions">
-  <h2>Riwayat Transaksi</h2>
-  <div id="daftarTransaksi">
-    <p class="muted">Memuat transaksi...</p>
-  </div>
-</section>
-
-<section class="page" id="profile">
-  <h2>Profil Mitra</h2>
-  <div class="card">
-    <label>Nama Lengkap</label>
-    <input id="profilNama" type="text" placeholder="Nama lengkap">
-
-    <label>Nomor WhatsApp</label>
-    <input id="profilWa" type="tel" placeholder="08xxxxxxxxxx">
-
-    <label>Alamat</label>
-    <textarea id="profilAlamat" placeholder="Alamat tempat tinggal"></textarea>
-
-    <label>Status Verifikasi</label>
-    <div class="status" id="statusVerifikasi">
-      BELUM DIVERIFIKASI
-    </div>
-
-    <p class="muted" id="pesanProfil">
-      Lengkapi data untuk proses verifikasi mitra.
-    </p>
-
-    <button class="full" onclick="simpanProfil()">
-      SIMPAN PROFIL
-    </button>
-  </div>
-</section>
-
-</main>
-
-<nav>
-<button class="active" onclick="showPage('home',this)">⌂<br>Beranda</button>
-<button onclick="showPage('orders',this)">▣<br>Pesanan</button>
-<button onclick="showPage('wallet',this)">Rp<br>Saldo</button>
-<button onclick="showPage('transactions',this)">↻<br>Transaksi</button>
-<button onclick="showPage('profile',this)">●<br>Profil</button>
-</nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-function showPage(id,btn){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+const SUPABASE_URL = "https://jfiouyyyadpkvvdvnbgc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tIBdXI2mM8XOQfprBmTi2w_vI8taKEp";
 
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  else document.querySelectorAll('nav button')[0].classList.add('active');
-
-  if(id === 'profile'){
-    muatProfil();
-  }
-
-  if(id === 'orders'){
-    muatPesananSaya();
-  }
-
-  if(id === 'wallet'){
-    muatSaldoGoCut();
-  }
-
-  if(id === 'transactions'){
-    muatRiwayatTransaksi();
-  }
-}
+const { createClient } = supabase;
+const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let online = false;
 
-async function muatSaldoGoCut() {
-  const elemen = document.getElementById('saldoGoCut');
+// NAVIGASI
+function showPage(id, btn) {
+  const halaman = document.getElementById(id);
 
-  elemen.textContent = 'Memuat saldo...';
-
-  const { data, error } = await supabaseClient.rpc(
-    'gocut_partner_get_balance'
-  );
-
-  if (error) {
-    elemen.textContent = 'Gagal memuat saldo';
-    console.error(error);
+  if (!halaman) {
+    console.error('Halaman tidak ditemukan:', id);
     return;
   }
 
-  elemen.textContent = 'Rp' +
-    Number(data || 0).toLocaleString('id-ID');
+  document.querySelectorAll('.page').forEach(p =>
+    p.classList.remove('active')
+  );
+
+  halaman.classList.add('active');
+
+  document.querySelectorAll('nav button').forEach(b =>
+    b.classList.remove('active')
+  );
+
+  if (btn) {
+    btn.classList.add('active');
+  } else {
+    const tombol = document.querySelector(
+      `nav button[onclick*="'${id}'"]`
+    );
+    if (tombol) tombol.classList.add('active');
+  }
+
+  if (id === 'profile') muatProfil();
+  if (id === 'orders') muatPesananSaya();
+  if (id === 'wallet') muatSaldoGoCut();
+  if (id === 'transactions') muatRiwayatTransaksi();
 }
 
+// LOGIN
+async function loginMitra() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || !password) {
+    alert('Email dan password wajib diisi!');
+    return;
+  }
+
+  const { data, error } =
+    await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+  if (error) {
+    alert('Login gagal: ' + error.message);
+    return;
+  }
+
+  const user = data.user;
+
+  const { data: profil, error: cekError } =
+    await supabaseClient
+      .from('gocut_profiles')
+      .select('id, role')
+      .eq('id', user.id)
+      .maybeSingle();
+
+  if (cekError) {
+    alert('Gagal memeriksa profil: ' + cekError.message);
+    return;
+  }
+
+  if (profil && profil.role !== 'partner') {
+    alert('Akun ini bukan akun mitra GoCut.');
+    await supabaseClient.auth.signOut();
+    return;
+  }
+
+  if (!profil) {
+    const nama = user.user_metadata?.full_name;
+    const wa = user.user_metadata?.phone;
+
+    if (!nama || !wa) {
+      alert('Data pendaftaran belum lengkap. Hubungi admin GoCut.');
+      return;
+    }
+
+    const { error: buatError } = await supabaseClient.rpc(
+      'gocut_create_profile',
+      {
+        p_full_name: nama,
+        p_phone: wa,
+        p_role: 'partner'
+      }
+    );
+
+    if (buatError) {
+      alert('Gagal membuat profil mitra: ' + buatError.message);
+      return;
+    }
+  }
+
+  showPage('home');
+
+  await muatProfil();
+  await muatPesananMasuk();
+  await muatPesananSaya();
+  await muatSaldoGoCut();
+
+  alert('Selamat datang di GoCut Mitra!');
+}
+
+// PENDAFTARAN
+function bukaDaftarMitra() {
+  showPage('daftar');
+}
+
+function kembaliLogin() {
+  showPage('login');
+}
+
+async function daftarMitra() {
+  const nama = document.getElementById('namaMitra').value.trim();
+  const wa = document.getElementById('waMitra').value.trim();
+  const email = document.getElementById('emailDaftar').value.trim();
+  const password = document.getElementById('passwordDaftar').value;
+
+  if (!nama || !wa || !email || !password) {
+    alert('Semua kolom wajib diisi!');
+    return;
+  }
+
+  if (password.length < 6) {
+    alert('Password minimal 6 karakter!');
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: nama,
+        phone: wa
+      }
+    }
+  });
+
+  if (error) {
+    alert('Pendaftaran gagal: ' + error.message);
+    return;
+  }
+
+  if (!data.session) {
+    alert('Akun berhasil didaftarkan. Silakan cek email untuk konfirmasi, lalu login.');
+    kembaliLogin();
+    return;
+  }
+
+  const { error: profileError } = await supabaseClient.rpc(
+    'gocut_create_profile',
+    {
+      p_full_name: nama,
+      p_phone: wa,
+      p_role: 'partner'
+    }
+  );
+
+  if (profileError) {
+    alert('Akun dibuat, tetapi profil gagal disimpan: ' + profileError.message);
+    return;
+  }
+
+  alert('Pendaftaran berhasil. Akun menunggu verifikasi admin.');
+  kembaliLogin();
+}
+
+async function kirimUlangKonfirmasi() {
+  const email = document.getElementById('emailDaftar').value.trim();
+
+  if (!email) {
+    alert('Masukkan email pendaftaran terlebih dahulu!');
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.resend({
+    type: 'signup',
+    email,
+    options: {
+      emailRedirectTo: 'https://pangkasrambutbudaya07-hue.github.io/gocut-mitra/'
+    }
+  });
+
+  if (error) {
+    alert('Gagal mengirim ulang: ' + error.message);
+    return;
+  }
+
+  alert('Email konfirmasi berhasil diminta. Periksa Inbox dan Spam.');
+}
+
+// PROFIL
+async function simpanProfil() {
+  const nama = document.getElementById('profilNama').value.trim();
+  const wa = document.getElementById('profilWa').value.trim();
+  const alamat = document.getElementById('profilAlamat').value.trim();
+
+  if (!nama || !wa || !alamat) {
+    alert('Nama, WhatsApp, dan alamat wajib diisi.');
+    return;
+  }
+
+  const { data: { user }, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !user) {
+    alert('Silakan login kembali.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_save_partner_profile',
+    {
+      p_full_name: nama,
+      p_phone: wa,
+      p_address: alamat
+    }
+  );
+
+  if (error) {
+    alert('Gagal menyimpan profil: ' + error.message);
+    return;
+  }
+
+  alert(data || 'Profil berhasil disimpan.');
+}
+
+async function muatProfil() {
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_get_partner_profile'
+  );
+
+  if (error) {
+    alert('Gagal memuat profil: ' + error.message);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    alert('Data profil mitra belum ditemukan.');
+    return;
+  }
+
+  const profil = data[0];
+
+  document.getElementById('profilNama').value = profil.full_name || '';
+  document.getElementById('profilWa').value = profil.phone || '';
+  document.getElementById('profilAlamat').value = profil.address || '';
+
+  const status = profil.verification_status || 'pending';
+
+  document.getElementById('statusVerifikasi').textContent =
+    status === 'approved' ? 'TERVERIFIKASI' :
+    status === 'rejected' ? 'DITOLAK' :
+    'MENUNGGU VERIFIKASI';
+
+  const { data: statusOnline, error: onlineError } =
+    await supabaseClient.rpc('gocut_get_partner_online');
+
+  if (!onlineError) {
+    online = statusOnline === true;
+
+    document.getElementById('onlineLabel').textContent =
+      online ? 'ONLINE' : 'OFFLINE';
+
+    document.getElementById('onlineBtn').textContent =
+      online ? 'NONAKTIFKAN STATUS ONLINE' : 'AKTIFKAN STATUS ONLINE';
+  }
+}
+
+// STATUS ONLINE
 async function toggleOnline() {
   const tombol = document.getElementById('onlineBtn');
   tombol.disabled = true;
@@ -313,8 +334,58 @@ async function toggleOnline() {
     tombol.disabled = false;
   }
 }
-  async function muatPesananMasuk() {
+
+// SALDO
+async function muatSaldoGoCut() {
+  const elemen = document.getElementById('saldoGoCut');
+  if (!elemen) return;
+
+  elemen.textContent = 'Memuat saldo...';
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_partner_get_balance'
+  );
+
+  if (error) {
+    elemen.textContent = 'Gagal memuat saldo';
+    console.error(error);
+    return;
+  }
+
+  elemen.textContent =
+    'Rp' + Number(data || 0).toLocaleString('id-ID');
+}
+
+// TOP UP
+function submitTopup() {
+  const input = document.getElementById('topupAmount');
+  const amount = Number(input.value);
+
+  if (!input.value || !Number.isFinite(amount) || amount <= 0) {
+    alert('Masukkan nominal top up terlebih dahulu.');
+    return;
+  }
+
+  if (amount < 5000) {
+    alert('Minimal top up Rp5.000');
+    return;
+  }
+
+  if (amount > 50000) {
+    alert('Maksimal top up Rp50.000');
+    return;
+  }
+
+  alert(
+    'Nominal Rp' + amount.toLocaleString('id-ID') +
+    ' valid. Pengajuan belum dikirim karena proses pengajuan dan bukti transfer belum dihubungkan ke database.'
+  );
+}
+
+// PESANAN MASUK
+async function muatPesananMasuk() {
   const tempat = document.getElementById('daftarPesanan');
+  if (!tempat) return;
 
   tempat.innerHTML = '<p class="muted">Memuat pesanan...</p>';
 
@@ -335,33 +406,56 @@ async function toggleOnline() {
     return;
   }
 
-  tempat.innerHTML = data.map(pesanan => `
+  tempat.innerHTML = data.map(p => `
     <div class="card">
       <h3>Pesanan Pelanggan</h3>
-      <p>Nama: ${pesanan.customer_name || '-'}</p>
-      <p>Jumlah orang: ${pesanan.people_count || 1}</p>
-      <p>Alamat: ${pesanan.service_address || pesanan.address || '-'}</p>
-      <p>Total: Rp${Number(pesanan.total_amount || 0).toLocaleString('id-ID')}</p>
-      <button onclick="terimaPesanan('${pesanan.id}')">
+      <p>Nama: ${p.customer_name || '-'}</p>
+      <p>Jumlah orang: ${p.people_count || 1}</p>
+      <p>Alamat: ${p.service_address || p.address || '-'}</p>
+      <p>Total: Rp${Number(p.total_amount || 0).toLocaleString('id-ID')}</p>
+      <button onclick="terimaPesanan('${p.id}')">
         TERIMA PESANAN
       </button>
     </div>
   `).join('');
 }
-  
+
+async function terimaPesanan(id) {
+  if (!confirm('Apakah Anda yakin ingin menerima pesanan ini?')) return;
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_partner_accept_order',
+    { p_order_id: id }
+  );
+
+  if (error) {
+    alert('Gagal menerima pesanan: ' + error.message);
+    await muatPesananMasuk();
+    return;
+  }
+
+  alert(data || 'Pesanan berhasil diterima!');
+  await muatPesananMasuk();
+  await muatPesananSaya();
+}
+
+// PESANAN SAYA
 async function muatPesananSaya() {
   const aktif = document.getElementById('daftarPesananAktif');
   const riwayat = document.getElementById('daftarRiwayatPesanan');
+  const ringkas = document.getElementById('daftarPesananSaya');
 
-  aktif.innerHTML = 'Memuat pesanan...';
-  riwayat.innerHTML = 'Memuat riwayat...';
+  if (aktif) aktif.innerHTML = 'Memuat pesanan...';
+  if (riwayat) riwayat.innerHTML = 'Memuat riwayat...';
 
   const { data, error } = await supabaseClient.rpc(
     'gocut_partner_my_orders'
   );
 
   if (error) {
-    aktif.innerHTML = 'Gagal: ' + error.message;
+    if (aktif) aktif.innerHTML = 'Gagal: ' + error.message;
+    if (riwayat) riwayat.innerHTML = '';
+    if (ringkas) ringkas.innerHTML = '';
     return;
   }
 
@@ -380,8 +474,8 @@ async function muatPesananSaya() {
     const tombolBayar =
       p.status === 'completed' && p.payment_status !== 'paid'
       ? `<button onclick="konfirmasiPembayaranTunai('${p.id}')">
-          KONFIRMASI PEMBAYARAN TUNAI
-        </button>`
+           KONFIRMASI PEMBAYARAN TUNAI
+         </button>`
       : '';
 
     return `
@@ -409,7 +503,7 @@ async function muatPesananSaya() {
     ['completed', 'cancelled'].includes(p.status)
   );
 
-  aktif.innerHTML = aktifData.length
+  const daftarAktifHTML = aktifData.length
     ? aktifData.map(p => kartu(p, `
         <label>Perbarui Status:</label>
         <select onchange="updateStatusPesanan('${p.id}', this.value)">
@@ -422,11 +516,21 @@ async function muatPesananSaya() {
       `)).join('')
     : '<p class="muted">Belum ada pesanan aktif.</p>';
 
-  riwayat.innerHTML = riwayatData.length
+  const daftarRiwayatHTML = riwayatData.length
     ? riwayatData.map(p => kartu(p)).join('')
     : '<p class="muted">Belum ada riwayat pesanan.</p>';
+
+  if (aktif) aktif.innerHTML = daftarAktifHTML;
+  if (riwayat) riwayat.innerHTML = daftarRiwayatHTML;
+
+  if (ringkas) {
+    ringkas.innerHTML = aktifData.length
+      ? aktifData.map(p => kartu(p)).join('')
+      : '<p class="muted">Belum ada pesanan saya.</p>';
+  }
 }
 
+// UPDATE STATUS PESANAN
 async function updateStatusPesanan(id, status) {
   if (!status) return;
 
@@ -452,59 +556,15 @@ async function updateStatusPesanan(id, status) {
   await muatPesananSaya();
 }
 
+// KONFIRMASI PEMBAYARAN TUNAI
 async function konfirmasiPembayaranTunai(id) {
-  if (!confirm('Pastikan uang tunai sudah diterima. Lanjutkan?')) {
-    return;
-  }
-
-  const { data, error } = await supabaseClient.rpc(
-    'gocut_partner_confirm_cash_payment',
-    { p_order_id: id }
-  );
-
-  if (error) {
-    alert('Gagal konfirmasi pembayaran: ' + error.message);
-    return;
-  }
-
-  if (data !== true) {
-    alert('Pembayaran gagal dikonfirmasi.');
-    return;
-  }
-
-  alert('Pembayaran berhasil dikonfirmasi!');
-  await muatPesananSaya();
-}
-
-  async function terimaPesanan(id) {
-  if (!confirm('Apakah Anda yakin ingin menerima pesanan ini?')) {
-    return;
-  }
-
-  const { data, error } = await supabaseClient.rpc(
-    'gocut_partner_accept_order',
-    { p_order_id: id }
-  );
-
-  if (error) {
-    alert('Gagal menerima pesanan: ' + error.message);
-    await muatPesananMasuk();
-    return;
-  }
-
-  alert(data || 'Pesanan berhasil diterima!');
-  await muatPesananMasuk();
-  }
-  async function konfirmasiPembayaranTunai(id) {
   if (!confirm('Pastikan uang tunai dari pelanggan sudah diterima. Lanjutkan?')) {
     return;
   }
 
   const { data, error } = await supabaseClient.rpc(
     'gocut_partner_confirm_cash_payment',
-    {
-      p_order_id: id
-    }
+    { p_order_id: id }
   );
 
   if (error) {
@@ -517,287 +577,18 @@ async function konfirmasiPembayaranTunai(id) {
     return;
   }
 
-  alert('Pembayaran berhasil dikonfirmasi. Saldo mitra bertambah.');
+  alert('Pembayaran berhasil dikonfirmasi.');
   await muatPesananSaya();
-  }
-function submitTopup(){
-  let amount = Number(document.getElementById('topupAmount').value);
-
-  if(amount < 5000){
-    alert('Minimal top up Rp5.000');
-    return;
-  }
-
-  if(amount > 50000){
-    alert('Maksimal top up Rp50.000');
-    return;
-  }
-</script>
-  
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://jfiouyyyadpkvvdvnbgc.supabase.co";
-const SUPABASE_KEY = "sb_publishable_tIBdXI2mM8XOQfprBmTi2w_vI8taKEp";
-
-const { createClient } = supabase;
-const supabaseClient = createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-console.log("Koneksi GoCut Mitra siap");
-</script>
-
-</body>
-  <script>
-    async function simpanProfil() {
-  const nama = document.getElementById('profilNama').value.trim();
-  const wa = document.getElementById('profilWa').value.trim();
-  const alamat = document.getElementById('profilAlamat').value.trim();
-
-  if (!nama || !wa || !alamat) {
-    alert('Nama, WhatsApp, dan alamat wajib diisi.');
-    return;
-  }
-
-  const { data: { user }, error: authError } =
-    await supabaseClient.auth.getUser();
-
-  if (authError || !user) {
-    alert('Silakan login kembali.');
-    return;
-  }
-
-  const { data, error } = await supabaseClient.rpc(
-    'gocut_save_partner_profile',
-    {
-      p_full_name: nama,
-      p_phone: wa,
-      p_address: alamat
-    }
-  );
-
-  if (error) {
-    alert('Gagal menyimpan profil: ' + error.message);
-    return;
-  }
-
-  alert(data || 'Profil berhasil disimpan.');
-    }
-    async function muatProfil() {
-  const { data, error } = await supabaseClient.rpc(
-    'gocut_get_partner_profile'
-  );
-
-  if (error) {
-    alert('Gagal memuat profil: ' + error.message);
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    alert('Data profil mitra belum ditemukan.');
-    return;
-  }
-
-  const profil = data[0];
-
-  document.getElementById('profilNama').value = profil.full_name || '';
-  document.getElementById('profilWa').value = profil.phone || '';
-  document.getElementById('profilAlamat').value = profil.address || '';
-
-  const status = profil.verification_status || 'pending';
-
-  document.getElementById('statusVerifikasi').textContent =
-    status === 'approved' ? 'TERVERIFIKASI' :
-    status === 'rejected' ? 'DITOLAK' :
-    'MENUNGGU VERIFIKASI';
-
-  const { data: statusOnline, error: onlineError } =
-    await supabaseClient.rpc('gocut_get_partner_online');
-
-  if (!onlineError) {
-    online = statusOnline === true;
-
-    document.getElementById('onlineLabel').textContent =
-      online ? 'ONLINE' : 'OFFLINE';
-
-    document.getElementById('onlineBtn').textContent =
-      online ? 'NONAKTIFKAN STATUS ONLINE' : 'AKTIFKAN STATUS ONLINE';
-  }
-}
-  
-async function loginMitra() {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-
-  if (!email || !password) {
-    alert('Email dan password wajib diisi!');
-    return;
-  }
-
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    alert('Login gagal: ' + error.message);
-    return;
-  }
-
-  const user = data.user;
-
-  const { data: profil, error: cekError } = await supabaseClient
-    .from('gocut_profiles')
-    .select('id, role')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  if (cekError) {
-    alert('Gagal memeriksa profil: ' + cekError.message);
-    return;
-  }
-
-  if (!profil) {
-    const nama = user.user_metadata.full_name;
-    const wa = user.user_metadata.phone;
-
-    if (!nama || !wa) {
-      alert('Data pendaftaran belum lengkap. Hubungi admin GoCut.');
-      return;
-    }
-
-    const { error: buatError } = await supabaseClient.rpc(
-      'gocut_create_profile',
-      {
-        p_full_name: nama,
-        p_phone: wa,
-        p_role: 'partner'
-      }
-    );
-
-    if (buatError) {
-      alert('Gagal membuat profil mitra: ' + buatError.message);
-      return;
-    }
-  }
-
-  document.getElementById('home').classList.add('active');
-
-await muatProfil();
-await muatPesananMasuk();
-
-alert('Selamat datang di GoCut Mitra!');
-}
-    function bukaDaftarMitra() {
-  document.getElementById('login').classList.remove('active');
-  document.getElementById('daftar').classList.add('active');
+  await muatSaldoGoCut();
 }
 
-function kembaliLogin() {
-  document.getElementById('daftar').classList.remove('active');
-  document.getElementById('login').classList.add('active');
-}
-    async function daftarMitra() {
-  const nama = document.getElementById('namaMitra').value.trim();
-  const wa = document.getElementById('waMitra').value.trim();
-  const email = document.getElementById('emailDaftar').value.trim();
-  const password = document.getElementById('passwordDaftar').value;
-
-  if (!nama || !wa || !email || !password) {
-    alert('Semua kolom wajib diisi!');
-    return;
-  }
-
-  if (password.length < 6) {
-    alert('Password minimal 6 karakter!');
-    return;
-  }
-
-  const { data, error } = await supabaseClient.auth.signUp({
-  email: email,
-  password: password,
-  options: {
-    data: {
-      full_name: nama,
-      phone: wa
-    }
-  }
-});
-
-  if (error) {
-    alert('Pendaftaran gagal: ' + error.message);
-    return;
-  }
-
-  if (!data.session) {
-    alert('Akun berhasil didaftarkan. Silakan cek email untuk konfirmasi, lalu login. Profil mitra akan dibuat setelah login.');
-    kembaliLogin();
-    return;
-  }
-
-  const { error: profileError } = await supabaseClient.rpc(
-    'gocut_create_profile',
-    {
-      p_full_name: nama,
-      p_phone: wa,
-      p_role: 'partner'
-    }
-  );
-
-  if (profileError) {
-    alert('Akun Auth dibuat, tetapi profil gagal disimpan: ' + profileError.message);
-    return;
-  }
-
-  alert('Pendaftaran berhasil. Akun menunggu verifikasi admin.');
-  kembaliLogin();
-    }
-    async function kirimUlangKonfirmasi() {
-  const email = document.getElementById('emailDaftar').value.trim();
-
-  if (!email) {
-    alert('Masukkan email pendaftaran terlebih dahulu!');
-    return;
-  }
-
-  const { error } = await supabaseClient.auth.resend({
-    type: 'signup',
-    email: email,
-    options: {
-      emailRedirectTo: 'https://pangkasrambutbudaya07-hue.github.io/gocut-mitra/'
-    }
-  });
-
-  if (error) {
-    alert('Gagal mengirim ulang: ' + error.message);
-    return;
-  }
-
-  alert('Email konfirmasi berhasil diminta. Periksa Inbox dan Spam.');
-    }
-    async function muatSaldoGoCut() {
-  const elemen = document.getElementById('saldoGoCut');
-
-  elemen.textContent = 'Memuat saldo...';
-
-  const { data, error } = await supabaseClient.rpc(
-    'gocut_partner_get_balance'
-  );
-
-  if (error) {
-    elemen.textContent = 'Gagal memuat saldo';
-    console.error(error);
-    return;
-  }
-
-  elemen.textContent = 'Rp' +
-    Number(data || 0).toLocaleString('id-ID');
-    }
-    async function muatRiwayatTransaksi() {
+// RIWAYAT TRANSAKSI
+async function muatRiwayatTransaksi() {
   const elemen = document.getElementById('daftarTransaksi');
+  if (!elemen) return;
 
-  elemen.innerHTML = '<p class="muted">Memuat transaksi...</p>';
+  elemen.innerHTML =
+    '<p class="muted">Memuat transaksi...</p>';
 
   const { data, error } = await supabaseClient
     .from('gocut_wallet_transactions')
@@ -805,23 +596,35 @@ function kembaliLogin() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    elemen.innerHTML = '<p>Gagal memuat transaksi: ' + error.message + '</p>';
+    elemen.innerHTML =
+      '<p>Gagal memuat transaksi: ' + error.message + '</p>';
     return;
   }
 
   if (!data || data.length === 0) {
-    elemen.innerHTML = '<p class="muted">Belum ada transaksi.</p>';
+    elemen.innerHTML =
+      '<p class="muted">Belum ada transaksi.</p>';
     return;
   }
 
   elemen.innerHTML = data.map(t => `
     <div class="card">
-      <h3>${t.transaction_type === 'income' ? 'Pendapatan' : t.transaction_type === 'commission' ? 'Komisi GoCut' : 'Top Up'}</h3>
+      <h3>${
+        t.transaction_type === 'income'
+          ? 'Pendapatan'
+          : t.transaction_type === 'commission'
+          ? 'Komisi GoCut'
+          : 'Top Up'
+      }</h3>
       <p>Jumlah: Rp${Number(t.amount).toLocaleString('id-ID')}</p>
       <p>${t.description || '-'}</p>
       <p class="muted">${new Date(t.created_at).toLocaleString('id-ID')}</p>
     </div>
   `).join('');
-    }
-  </script>
+}
+
+console.log('Koneksi GoCut Mitra siap');
+</script>
+
+</body>
 </html>

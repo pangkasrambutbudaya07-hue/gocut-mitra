@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -28,6 +29,8 @@ nav button{background:transparent;color:#aaa;padding:7px 4px;font-size:11px}
 nav button.active{color:#e6b936}
 .status{display:inline-block;padding:6px 10px;background:#34301f;color:#e6b936;border-radius:20px;font-size:12px}
 .hidden{display:none!important}
+.payment-card{background:#292929;padding:15px;border:1px solid #48402a;border-radius:12px;margin:12px 0}
+.payment-number{font-size:23px;font-weight:bold;color:#e6b936;letter-spacing:1px;margin:12px 0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -107,7 +110,28 @@ nav button.active{color:#e6b936}
 
 <section class="page" id="topup">
   <h2>Top Up Saldo</h2>
+
   <div class="card">
+    <h3 class="gold">Transfer Pembayaran</h3>
+    <p class="muted">Silakan transfer sesuai nominal top up ke salah satu dompet digital berikut.</p>
+
+    <div class="payment-card">
+      <h3>DANA</h3>
+      <div class="payment-number">083149270377</div>
+      <p class="muted">Atas nama: <strong>Sani Anisah</strong></p>
+      <button class="full" onclick="salinNomorTopup('083149270377')">SALIN NOMOR DANA</button>
+    </div>
+
+    <div class="payment-card">
+      <h3>GoPay</h3>
+      <div class="payment-number">083149270377</div>
+      <p class="muted">Atas nama: <strong>Sani Anisah</strong></p>
+      <button class="full" onclick="salinNomorTopup('083149270377')">SALIN NOMOR GOPAY</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="gold">Form Pengajuan Top Up</h3>
     <p class="muted">Top up minimal Rp5.000 dan maksimal Rp50.000 per transaksi. Saldo akan bertambah setelah permintaan disetujui admin.</p>
     <label>Jumlah Top Up (Rp)</label>
     <input type="number" id="topupAmount" min="5000" max="50000" step="1000" placeholder="Rp5.000 - Rp50.000">
@@ -117,6 +141,7 @@ nav button.active{color:#e6b936}
     <p class="muted">Unggah bukti transfer yang jelas. Jangan mengirim pengajuan berulang jika masih menunggu pemeriksaan admin.</p>
     <div id="statusTopup" class="muted"></div>
   </div>
+
   <div class="card"><h3>Riwayat Pengajuan Top Up</h3><div id="riwayatTopup" class="muted">Belum dimuat.</div></div>
 </section>
 
@@ -156,6 +181,7 @@ let online = false;
 function rupiah(nilai) {
   return 'Rp' + Number(nilai || 0).toLocaleString('id-ID');
 }
+
 function showPage(id, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   const page = document.getElementById(id);
@@ -170,6 +196,7 @@ function showPage(id, btn) {
   if (id === 'transactions') muatRiwayatTransaksi();
   if (id === 'topup') muatRiwayatTopup();
 }
+
 function masukDashboard() {
   document.getElementById('mainNav').style.display = 'flex';
   showPage('home');
@@ -178,10 +205,12 @@ function masukDashboard() {
   muatPesananSaya();
   muatSaldoGoCut();
 }
+
 function bukaDaftarMitra() {
   document.getElementById('login').classList.remove('active');
   document.getElementById('daftar').classList.add('active');
 }
+
 function kembaliLogin() {
   document.getElementById('daftar').classList.remove('active');
   document.getElementById('login').classList.add('active');
@@ -238,6 +267,7 @@ async function daftarMitra() {
   alert('Pendaftaran berhasil. Akun menunggu verifikasi admin.');
   kembaliLogin();
 }
+
 async function kirimUlangKonfirmasi() {
   const email = document.getElementById('emailDaftar').value.trim();
   if (!email) return alert('Masukkan email pendaftaran terlebih dahulu!');
@@ -248,6 +278,7 @@ async function kirimUlangKonfirmasi() {
   if (error) return alert('Gagal mengirim ulang: ' + error.message);
   alert('Permintaan email konfirmasi berhasil dikirim. Periksa Inbox dan Spam.');
 }
+
 async function logoutMitra() {
   const { error } = await supabaseClient.auth.signOut();
   if (error) return alert('Gagal keluar: ' + error.message);
@@ -277,6 +308,7 @@ async function muatProfil() {
     document.getElementById('onlineBtn').textContent = online ? 'NONAKTIFKAN STATUS ONLINE' : 'AKTIFKAN STATUS ONLINE';
   }
 }
+
 async function simpanProfil() {
   const nama = document.getElementById('profilNama').value.trim();
   const wa = document.getElementById('profilWa').value.trim();
@@ -289,6 +321,7 @@ async function simpanProfil() {
   alert(data || 'Profil berhasil disimpan.');
   await muatProfil();
 }
+
 async function toggleOnline() {
   const tombol = document.getElementById('onlineBtn');
   tombol.disabled = true;
@@ -345,6 +378,7 @@ async function muatPesananMasuk() {
       <button onclick="terimaPesanan('${p.id}')">TERIMA PESANAN</button>
     </div>`).join('');
 }
+
 async function muatPesananSaya() {
   const aktif = document.getElementById('daftarPesananAktif');
   const riwayat = document.getElementById('daftarRiwayatPesanan');
@@ -392,6 +426,7 @@ async function muatPesananSaya() {
   riwayat.innerHTML = riwayatData.length ? riwayatData.map(p => kartu(p)).join('') : '<p class="muted">Belum ada riwayat pesanan.</p>';
   if (ringkas) ringkas.innerHTML = aktifData.length ? aktifData.slice(0,2).map(p => kartu(p)).join('') : '<p class="muted">Belum ada pesanan aktif.</p>';
 }
+
 async function terimaPesanan(id) {
   if (!confirm('Apakah Anda yakin ingin menerima pesanan ini?')) return;
   const { data, error } = await supabaseClient.rpc('gocut_partner_accept_order', { p_order_id: id });
@@ -399,6 +434,7 @@ async function terimaPesanan(id) {
   alert(data || 'Pesanan berhasil diterima!');
   await muatPesananMasuk(); await muatPesananSaya();
 }
+
 async function updateStatusPesanan(id,status) {
   if (!status) return;
   const { data, error } = await supabaseClient.rpc('gocut_partner_update_order_status', {
@@ -409,6 +445,7 @@ async function updateStatusPesanan(id,status) {
   alert('Status pesanan berhasil diperbarui.');
   await muatPesananSaya();
 }
+
 async function konfirmasiPembayaranTunai(id) {
   if (!confirm('Pastikan uang tunai dari pelanggan sudah diterima. Lanjutkan?')) return;
   const { data, error } = await supabaseClient.rpc('gocut_partner_confirm_cash_payment', { p_order_id:id });
@@ -416,6 +453,21 @@ async function konfirmasiPembayaranTunai(id) {
   if (data !== true && data !== 'OK') return alert(data || 'Pembayaran gagal dikonfirmasi.');
   alert('Pembayaran berhasil dikonfirmasi.');
   await muatPesananSaya(); await muatSaldoGoCut();
+}
+
+async function salinNomorTopup(nomor) {
+  try {
+    await navigator.clipboard.writeText(nomor);
+    alert('Nomor pembayaran berhasil disalin: ' + nomor);
+  } catch (error) {
+    const input = document.createElement('textarea');
+    input.value = nomor;
+    document.body.appendChild(input);
+    input.select();
+    document.execCommand('copy');
+    input.remove();
+    alert('Nomor pembayaran berhasil disalin: ' + nomor);
+  }
 }
 
 async function submitTopup() {
@@ -459,6 +511,7 @@ async function submitTopup() {
     tombol.disabled = false;
   }
 }
+
 async function muatRiwayatTopup() {
   const el = document.getElementById('riwayatTopup');
   if (!el) return;
@@ -473,6 +526,7 @@ async function muatRiwayatTopup() {
     <p class="muted">${new Date(t.created_at).toLocaleString('id-ID')}</p>
   </div>`).join('');
 }
+
 async function muatRiwayatTransaksi() {
   const elemen = document.getElementById('daftarTransaksi');
   elemen.innerHTML = '<p class="muted">Memuat transaksi...</p>';
@@ -486,6 +540,7 @@ async function muatRiwayatTransaksi() {
     <p class="muted">${new Date(t.created_at).toLocaleString('id-ID')}</p>
   </div>`).join('');
 }
+
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -499,3 +554,4 @@ supabaseClient.auth.getSession().then(({data,error}) => {
 </script>
 </body>
 </html>
+```

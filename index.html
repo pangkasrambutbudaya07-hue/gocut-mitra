@@ -521,10 +521,17 @@ async function konfirmasiPembayaranTunai(id) {
   await muatPesananSaya();
   }
 function submitTopup(){
-let amount=Number(document.getElementById('topupAmount').value);
-if(amount<10000){alert('Minimal top up Rp10.000');return;}
-alert('Tampilan pengajuan siap. Fitur top up sungguhan akan aktif setelah database dihubungkan.');
-}
+  let amount = Number(document.getElementById('topupAmount').value);
+
+  if(amount < 5000){
+    alert('Minimal top up Rp5.000');
+    return;
+  }
+
+  if(amount > 50000){
+    alert('Maksimal top up Rp50.000');
+    return;
+  }
 </script>
   
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

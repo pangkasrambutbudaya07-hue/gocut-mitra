@@ -176,10 +176,10 @@ nav button.active{color:#e6b936}
 </section>
 
 <section class="page" id="transactions">
-<h2>Riwayat Transaksi</h2>
-<div class="card">
-<p class="muted">Belum ada transaksi saldo.</p>
-</div>
+  <h2>Riwayat Transaksi</h2>
+  <div id="daftarTransaksi">
+    <p class="muted">Memuat transaksi...</p>
+  </div>
 </section>
 
 <section class="page" id="profile">
@@ -238,6 +238,10 @@ function showPage(id,btn){
 
   if(id === 'wallet'){
     muatSaldoGoCut();
+  }
+
+  if(id === 'transactions'){
+    muatRiwayatTransaksi();
   }
 }
 
@@ -782,6 +786,35 @@ function kembaliLogin() {
 
   elemen.textContent = 'Rp' +
     Number(data || 0).toLocaleString('id-ID');
+    }
+    async function muatRiwayatTransaksi() {
+  const elemen = document.getElementById('daftarTransaksi');
+
+  elemen.innerHTML = '<p class="muted">Memuat transaksi...</p>';
+
+  const { data, error } = await supabaseClient
+    .from('gocut_wallet_transactions')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    elemen.innerHTML = '<p>Gagal memuat transaksi: ' + error.message + '</p>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    elemen.innerHTML = '<p class="muted">Belum ada transaksi.</p>';
+    return;
+  }
+
+  elemen.innerHTML = data.map(t => `
+    <div class="card">
+      <h3>${t.transaction_type === 'income' ? 'Pendapatan' : t.transaction_type === 'commission' ? 'Komisi GoCut' : 'Top Up'}</h3>
+      <p>Jumlah: Rp${Number(t.amount).toLocaleString('id-ID')}</p>
+      <p>${t.description || '-'}</p>
+      <p class="muted">${new Date(t.created_at).toLocaleString('id-ID')}</p>
+    </div>
+  `).join('');
     }
   </script>
 </html>

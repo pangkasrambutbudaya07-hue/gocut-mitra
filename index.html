@@ -327,14 +327,13 @@ async function toggleOnline() {
   );
 
   if (error) {
-    aktif.innerHTML = 'Gagal memuat: ' + error.message;
+    aktif.innerHTML = 'Gagal: ' + error.message;
     return;
   }
 
   const daftar = data || [];
 
   const namaStatus = {
-    pending: 'Menunggu',
     accepted: 'Diterima',
     on_the_way: 'Menuju pelanggan',
     arrived: 'Tiba di lokasi',
@@ -342,6 +341,46 @@ async function toggleOnline() {
     completed: 'Selesai',
     cancelled: 'Dibatalkan'
   };
+
+  function kartu(p) {
+    const tombolBayar =
+      p.status === 'completed' && p.payment_status !== 'paid'
+      ? `<button onclick="konfirmasiPembayaranTunai('${p.id}')">
+           KONFIRMASI PEMBAYARAN TUNAI
+         </button>`
+      : '';
+
+    return `
+      <div class="card">
+        <h3>Pesanan Pelanggan</h3>
+        <p>Nama: ${p.customer_name || '-'}</p>
+        <p>WhatsApp: ${p.customer_phone || '-'}</p>
+        <p>Jumlah orang: ${p.people_count || 1}</p>
+        <p>Alamat: ${p.service_address || p.address || '-'}</p>
+        <p>Total: Rp${Number(p.total_amount || 0).toLocaleString('id-ID')}</p>
+        <p>Status: ${namaStatus[p.status] || p.status}</p>
+        <p>Pembayaran: ${p.payment_status === 'paid' ? 'Sudah dibayar' : 'Belum dibayar'}</p>
+        ${tombolBayar}
+      </div>
+    `;
+  }
+
+  const aktifData = daftar.filter(p =>
+    !['completed', 'cancelled'].includes(p.status)
+  );
+
+  const riwayatData = daftar.filter(p =>
+    ['completed', 'cancelled'].includes(p.status)
+  );
+
+  aktif.innerHTML = aktifData.length
+    ? aktifData.map(kartu).join('')
+    : '<p class="muted">Belum ada pesanan aktif.</p>';
+
+  riwayat.innerHTML = riwayatData.length
+    ? riwayatData.map(kartu).join('')
+    : '<p class="muted">Belum ada riwayat pesanan.</p>';
+}
 
   function kartu(p, tombol = '') {
     return `

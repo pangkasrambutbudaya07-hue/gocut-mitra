@@ -146,16 +146,22 @@ nav button.active{color:#e6b936}
 </section>
 
 <section class="page" id="wallet">
-<h2>Dompet Mitra</h2>
-<div class="card">
-<div class="muted">Saldo GoCut</div>
-<div class="balance">Rp0</div>
-<button class="full" onclick="showPage('topup')">TOP UP SALDO</button>
-</div>
-<div class="card">
-<h3>Ketentuan Komisi</h3>
-<p class="muted">Komisi platform sebesar 10% dari nilai pesanan akan dipotong setelah pesanan selesai.</p>
-</div>
+  <h2>Dompet Mitra</h2>
+
+  <div class="card">
+    <div class="muted">Saldo GoCut</div>
+    <div class="balance" id="saldoGoCut">Memuat saldo...</div>
+    <button class="full" onclick="showPage('topup')">
+      TOP UP SALDO
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Ketentuan Komisi</h3>
+    <p class="muted">
+      Komisi platform sebesar 10% dari nilai pesanan akan dipotong setelah pesanan selesai.
+    </p>
+  </div>
 </section>
 
 <section class="page" id="topup">
@@ -229,9 +235,32 @@ function showPage(id,btn){
   if(id === 'orders'){
     muatPesananSaya();
   }
+
+  if(id === 'wallet'){
+    muatSaldoGoCut();
+  }
 }
 
 let online = false;
+
+async function muatSaldoGoCut() {
+  const elemen = document.getElementById('saldoGoCut');
+
+  elemen.textContent = 'Memuat saldo...';
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_partner_get_balance'
+  );
+
+  if (error) {
+    elemen.textContent = 'Gagal memuat saldo';
+    console.error(error);
+    return;
+  }
+
+  elemen.textContent = 'Rp' +
+    Number(data || 0).toLocaleString('id-ID');
+}
 
 async function toggleOnline() {
   const tombol = document.getElementById('onlineBtn');
@@ -735,6 +764,24 @@ function kembaliLogin() {
   }
 
   alert('Email konfirmasi berhasil diminta. Periksa Inbox dan Spam.');
+    }
+    async function muatSaldoGoCut() {
+  const elemen = document.getElementById('saldoGoCut');
+
+  elemen.textContent = 'Memuat saldo...';
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_partner_get_balance'
+  );
+
+  if (error) {
+    elemen.textContent = 'Gagal memuat saldo';
+    console.error(error);
+    return;
+  }
+
+  elemen.textContent = 'Rp' +
+    Number(data || 0).toLocaleString('id-ID');
     }
   </script>
 </html>

@@ -428,6 +428,31 @@ async function updateStatusPesanan(id, status) {
   alert(data || 'Pesanan berhasil diterima!');
   await muatPesananMasuk();
   }
+  async function konfirmasiPembayaranTunai(id) {
+  if (!confirm('Pastikan uang tunai dari pelanggan sudah diterima. Lanjutkan?')) {
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_partner_confirm_cash_payment',
+    {
+      p_order_id: id
+    }
+  );
+
+  if (error) {
+    alert('Gagal konfirmasi pembayaran: ' + error.message);
+    return;
+  }
+
+  if (data !== true) {
+    alert('Pembayaran gagal dikonfirmasi.');
+    return;
+  }
+
+  alert('Pembayaran berhasil dikonfirmasi. Saldo mitra bertambah.');
+  await muatPesananSaya();
+  }
 function submitTopup(){
 let amount=Number(document.getElementById('topupAmount').value);
 if(amount<10000){alert('Minimal top up Rp10.000');return;}

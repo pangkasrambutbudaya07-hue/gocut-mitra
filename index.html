@@ -163,6 +163,9 @@ const SUPABASE_KEY = "sb_publishable_tIBdXI2mM8XOQfprBmTi2w_vI8taKEp";
 const { createClient } = supabase;
 const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const URL_LOGIN_MITRA =
+  'https://pangkasrambutbudaya07-hue.github.io/gocut-mitra/';
+
 let online = false;
 let gpsTimer = null;
 let gpsBusy = false;
@@ -298,39 +301,100 @@ async function daftarMitra() {
   const email = document.getElementById('emailDaftar').value.trim();
   const password = document.getElementById('passwordDaftar').value;
 
-  if (!nama || !wa || !email || !password) return alert('Semua kolom wajib diisi!');
-  if (password.length < 6) return alert('Password minimal 6 karakter!');
-
-  const { data, error } = await supabaseClient.auth.signUp({
-    email, password, options: { data: { full_name: nama, phone: wa } }
-  });
-  if (error) return alert('Pendaftaran gagal: ' + error.message);
-
-  if (!data.session) {
-    alert('Akun berhasil didaftarkan. Silakan cek email untuk konfirmasi, lalu login.');
-    kembaliLogin();
-    return;
+  if (!nama || !wa || !email || !password) {
+    return alert('Semua kolom wajib diisi!');
   }
 
-  const { error: profileError } = await supabaseClient.rpc('gocut_create_profile', {
-    p_full_name: nama, p_phone: wa, p_role: 'partner'
-  });
-  if (profileError) return alert('Akun Auth dibuat, tetapi profil gagal disimpan: ' + profileError.message);
+  if (password.length < 6) {
+    return alert('Password minimal 6 karakter!');
+  }
 
-  alert('Pendaftaran berhasil. Akun menunggu verifikasi admin.');
-  kembaliLogin();
+  const tombol = document.querySelector(
+    'button[onclick="daftarMitra()"]'
+  );
+
+  tombol.disabled = true;
+  tombol.textContent = 'MEMPROSES PENDAFTARAN...';
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        emailRedirectTo: URL_LOGIN_MITRA,
+        data: {
+          full_name: nama,
+          phone: wa
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (!data.user) {
+      throw new Error('Supabase tidak mengembalikan data akun. Silakan coba lagi.');
+    }
+
+    if (!data.session) {
+      alert(
+        'Pendaftaran berhasil dikirim. Silakan buka email untuk konfirmasi akun GoCut Mitra. Setelah konfirmasi, silakan login.'
+      );
+      kembaliLogin();
+      return;
+    }
+
+    const { error: profileError } = await supabaseClient.rpc('gocut_create_profile', {
+      p_full_name: nama,
+      p_phone: wa,
+      p_role: 'partner'
+    });
+
+    if (profileError) {
+      throw new Error('Akun Auth dibuat, tetapi profil gagal disimpan: ' + profileError.message);
+    }
+
+    alert('Pendaftaran berhasil. Akun menunggu verifikasi admin.');
+    kembaliLogin();
+
+  } catch (error) {
+    console.error('Pendaftaran GoCut:', error);
+    alert('Pendaftaran gagal: ' + (error.message || 'Terjadi kesalahan.'));
+
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = 'DAFTAR SEKARANG';
+  }
 }
 
 async function kirimUlangKonfirmasi() {
   const email = document.getElementById('emailDaftar').value.trim();
   if (!email) return alert('Masukkan email pendaftaran terlebih dahulu!');
 
-  const { error } = await supabaseClient.auth.resend({
-    type: 'signup', email,
-    options: { emailRedirectTo: 'https://pangkasrambutbudaya07-hue.github.io/gocut-mitra/' }
-  });
-  if (error) return alert('Gagal mengirim ulang: ' + error.message);
-  alert('Permintaan email konfirmasi berhasil dikirim. Periksa Inbox dan Spam.');
+  const tombol = document.querySelector(
+    'button[onclick="kirimUlangKonfirmasi()"]'
+  );
+
+  tombol.disabled = true;
+
+  try {
+    const { error } = await supabaseClient.auth.resend({
+      type: 'signup',
+      email,
+      options: {
+        emailRedirectTo: URL_LOGIN_MITRA
+      }
+    });
+
+    if (error) throw error;
+
+    alert('Permintaan email konfirmasi berhasil dikirim. Periksa Inbox dan Spam.');
+
+  } catch (error) {
+    alert('Gagal mengirim ulang: ' + error.message);
+
+  } finally {
+    tombol.disabled = false;
+  }
 }
 
 async function logoutMitra() {

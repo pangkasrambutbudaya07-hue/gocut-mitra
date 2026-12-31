@@ -319,49 +319,95 @@ async function toggleOnline() {
   const aktif = document.getElementById('daftarPesananAktif');
   const riwayat = document.getElementById('daftarRiwayatPesanan');
 
-  aktif.innerHTML = '<p class="muted">Memuat pesanan...</p>';
-  riwayat.innerHTML = '<p class="muted">Memuat riwayat...</p>';
+  aktif.innerHTML = 'Memuat pesanan...';
+  riwayat.innerHTML = 'Memuat riwayat...';
 
   const { data, error } = await supabaseClient.rpc(
     'gocut_partner_my_orders'
   );
 
   if (error) {
-    aktif.innerHTML = '<p class="muted">Gagal: ' + error.message + '</p>';
-    riwayat.innerHTML = '';
+    aktif.innerHTML = 'Gagal memuat: ' + error.message;
     return;
   }
 
   const daftar = data || [];
 
-  const buatKartu = p => `
-    <div class="card">
-      <h3>Pesanan Pelanggan</h3>
-      <p>Nama: ${p.customer_name || '-'}</p>
-      <p>WhatsApp: ${p.customer_phone || '-'}</p>
-      <p>Jumlah orang: ${p.people_count || 1}</p>
-      <p>Alamat: ${p.service_address || p.address || '-'}</p>
-      <p>Patokan: ${p.notes || '-'}</p>
-      <p>Total: Rp${Number(p.total_amount || 0).toLocaleString('id-ID')}</p>
-      <p>Status: ${p.status}</p>
-    </div>
-  `;
+  const namaStatus = {
+    pending: 'Menunggu',
+    accepted: 'Diterima',
+    on_the_way: 'Menuju pelanggan',
+    arrived: 'Tiba di lokasi',
+    in_progress: 'Sedang dikerjakan',
+    completed: 'Selesai',
+    cancelled: 'Dibatalkan'
+  };
 
-  const pesananAktif = daftar.filter(p =>
+  function kartu(p, tombol = '') {
+    return `
+      <div class="card">
+        <h3>Pesanan Pelanggan</h3>
+        <p>Nama: ${p.customer_name || '-'}</p>
+        <p>WhatsApp: ${p.customer_phone || '-'}</p>
+        <p>Jumlah orang: ${p.people_count || 1}</p>
+        <p>Alamat: ${p.service_address || p.address || '-'}</p>
+        <p>Patokan: ${p.notes || '-'}</p>
+        <p>Total: Rp${Number(p.total_amount || 0).toLocaleString('id-ID')}</p>
+        <p>Status: ${namaStatus[p.status] || p.status}</p>
+        ${tombol}
+      </div>
+    `;
+  }
+
+  const aktifData = daftar.filter(p =>
     !['completed', 'cancelled'].includes(p.status)
   );
 
-  const pesananSelesai = daftar.filter(p =>
+  const riwayatData = daftar.filter(p =>
     ['completed', 'cancelled'].includes(p.status)
   );
 
-  aktif.innerHTML = pesananAktif.length
-    ? pesananAktif.map(buatKartu).join('')
+  aktif.innerHTML = aktifData.length
+    ? aktifData.map(p => kartu(p, `
+        <label>Perbarui Status:</label>
+        <select onchange="updateStatusPesanan('${p.id}', this.value)">
+          <option value="">Pilih status</option>
+          <option value="on_the_way">Menuju pelanggan</option>
+          <option value="arrived">Tiba di lokasi</option>
+          <option value="in_progress">Sedang dikerjakan</option>
+          <option value="completed">Selesai</option>
+        </select>
+      `)).join('')
     : '<p class="muted">Belum ada pesanan aktif.</p>';
 
-  riwayat.innerHTML = pesananSelesai.length
-    ? pesananSelesai.map(buatKartu).join('')
+  riwayat.innerHTML = riwayatData.length
+    ? riwayatData.map(p => kartu(p)).join('')
     : '<p class="muted">Belum ada riwayat pesanan.</p>';
+}
+
+async function updateStatusPesanan(id, status) {
+  if (!status) return;
+
+  const { data, error } = await supabaseClient.rpc(
+    'gocut_partner_update_order_status',
+    {
+      p_order_id: id,
+      p_status: status
+    }
+  );
+
+  if (error) {
+    alert('Gagal memperbarui status: ' + error.message);
+    return;
+  }
+
+  if (data !== true) {
+    alert('Pesanan tidak ditemukan atau bukan milik Anda.');
+    return;
+  }
+
+  alert('Status pesanan berhasil diperbarui.');
+  await muatPesananSaya();
 }
   async function terimaPesanan(id) {
   if (!confirm('Apakah Anda yakin ingin menerima pesanan ini?')) {

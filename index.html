@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101010">
 <title>GoCut Mitra</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif;padding-bottom:85px}
@@ -34,8 +36,8 @@ nav button.active{color:#e6b936}
 .offer-countdown{font-size:22px;font-weight:800;color:#e6b936;margin:10px 0}
 .offer-actions{display:flex;gap:8px}.offer-actions button{flex:1}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
 
 <header>
@@ -168,6 +170,7 @@ nav button.active{color:#e6b936}
   <h2>Top Up Saldo</h2>
   <div class="card">
     <p class="muted">Top up minimal Rp5.000 dan maksimal Rp50.000 per transaksi. Saldo akan bertambah setelah permintaan disetujui admin.</p>
+
     <div class="card">
       <h3>Tujuan Pembayaran GoCut</h3>
       <p><strong>DANA</strong><br>083149270377<br>a.n. Sani Anisah</p>
@@ -176,6 +179,7 @@ nav button.active{color:#e6b936}
       <p><strong>GoPay</strong><br>083149270377<br>a.n. Sani Anisah</p>
       <button class="outline" type="button" onclick="salinTeks('083149270377')">SALIN NOMOR GOPAY</button>
     </div>
+
     <label>Jumlah Top Up (Rp)</label>
     <input type="number" id="topupAmount" min="5000" max="50000" step="1000" placeholder="Rp5.000 - Rp50.000">
     <label>Bukti transfer</label>
@@ -184,6 +188,7 @@ nav button.active{color:#e6b936}
     <p class="muted">Unggah bukti transfer yang jelas. Jangan mengirim pengajuan berulang jika masih menunggu pemeriksaan admin.</p>
     <div id="statusTopup" class="muted"></div>
   </div>
+
   <div class="card">
     <h3>Riwayat Pengajuan Top Up</h3>
     <div id="riwayatTopup" class="muted">Belum dimuat.</div>
@@ -225,6 +230,7 @@ nav button.active{color:#e6b936}
 <script>
 const SUPABASE_URL = "https://jfiouyyyadpkvvdvnbgc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tIBdXI2mM8XOQfprBmTi2w_vI8taKEp";
+
 const { createClient } = supabase;
 const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -877,6 +883,7 @@ function mulaiPantauRealtime() {
       },
       payload => {
         console.log('Realtime pesanan:', payload);
+        offerSignatureTerakhir = '';
         muatPesananMasuk();
         muatPesananSaya();
       }
@@ -889,7 +896,11 @@ function mulaiPantauRealtime() {
         console.log('Realtime GoCut Mitra aktif.');
       }
 
-      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+      if (
+        status === 'CHANNEL_ERROR' ||
+        status === 'TIMED_OUT' ||
+        status === 'CLOSED'
+      ) {
         console.warn('Realtime bermasalah. Polling cadangan tetap berjalan.');
       }
     });
@@ -907,12 +918,10 @@ function mulaiPantauPenawaran() {
 
   mulaiPantauRealtime();
 
-  // Polling cadangan setiap 10 detik
   offerRefreshTimer = setInterval(() => {
     muatPesananMasuk();
   }, 10000);
 
-  // Hitung mundur tetap setiap detik
   offerCountdownTimer = setInterval(() => {
     perbaruiHitungMundurPenawaran();
   }, 1000);
@@ -971,13 +980,11 @@ async function muatPesananSaya() {
   const riwayat = document.getElementById('daftarRiwayatPesanan');
   const ringkas = document.getElementById('daftarPesananSaya');
 
-  aktif.innerHTML = 'Memuat pesanan...';
-  riwayat.innerHTML = 'Memuat riwayat...';
-
   const { data, error } = await supabaseClient.rpc('gocut_partner_my_orders');
 
   if (error) {
-    aktif.innerHTML = 'Gagal: ' + escapeHtml(error.message);
+    if (aktif) aktif.innerHTML = 'Gagal: ' + escapeHtml(error.message);
+    if (riwayat) riwayat.innerHTML = 'Gagal memuat riwayat.';
     if (ringkas) ringkas.innerHTML = 'Gagal memuat pesanan.';
     return;
   }
@@ -1025,13 +1032,17 @@ async function muatPesananSaya() {
   const aktifData = daftar.filter(p => !['completed','cancelled'].includes(p.status));
   const riwayatData = daftar.filter(p => ['completed','cancelled'].includes(p.status));
 
-  aktif.innerHTML = aktifData.length
-    ? aktifData.map(p => kartu(p,true)).join('')
-    : '<p class="muted">Belum ada pesanan aktif.</p>';
+  if (aktif) {
+    aktif.innerHTML = aktifData.length
+      ? aktifData.map(p => kartu(p,true)).join('')
+      : '<p class="muted">Belum ada pesanan aktif.</p>';
+  }
 
-  riwayat.innerHTML = riwayatData.length
-    ? riwayatData.map(p => kartu(p)).join('')
-    : '<p class="muted">Belum ada riwayat pesanan.</p>';
+  if (riwayat) {
+    riwayat.innerHTML = riwayatData.length
+      ? riwayatData.map(p => kartu(p)).join('')
+      : '<p class="muted">Belum ada riwayat pesanan.</p>';
+  }
 
   if (ringkas) {
     ringkas.innerHTML = aktifData.length
@@ -1252,6 +1263,7 @@ function escapeHtml(value) {
 /* PERIKSA PENAWARAN SAAT APLIKASI KEMBALI DIBUKA */
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && online) {
+    offerSignatureTerakhir = '';
     muatPesananMasuk();
     muatPesananSaya();
     kirimLokasiGPS();
@@ -1259,7 +1271,10 @@ document.addEventListener('visibilitychange', () => {
 });
 
 window.addEventListener('focus', () => {
-  if (online) muatPesananMasuk();
+  if (online) {
+    offerSignatureTerakhir = '';
+    muatPesananMasuk();
+  }
 });
 
 supabaseClient.auth.getSession().then(({data,error}) => {
@@ -1271,5 +1286,6 @@ supabaseClient.auth.getSession().then(({data,error}) => {
   if (data.session) masukDashboard();
 });
 </script>
+
 </body>
 </html>

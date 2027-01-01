@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -20,6 +19,7 @@ h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:0 0 8px}
 button{border:0;border-radius:9px;padding:12px;background:#d4a62a;color:#111;font-weight:bold;cursor:pointer;margin:4px 0}
 button:disabled{opacity:.5;cursor:not-allowed}.full{width:100%}
 .outline{background:transparent;border:1px solid #d4a62a;color:#e6b936}
+.login-link{display:block;width:100%;text-align:center;background:transparent;border:0;color:#e6b936;text-decoration:underline;padding:8px;margin:2px 0 8px;font-weight:normal}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{background:#292929;padding:15px;border-radius:12px}
 .stat strong{display:block;font-size:21px;margin-top:8px}
@@ -47,7 +47,31 @@ nav button.active{color:#e6b936}
     <label>Email</label><input type="email" id="email" placeholder="Masukkan email" autocomplete="email">
     <label>Password</label><input type="password" id="password" placeholder="Masukkan password" autocomplete="current-password">
     <button class="full" onclick="loginMitra()">MASUK</button>
+    <button class="login-link" type="button" onclick="bukaLupaPassword()">Lupa Password?</button>
     <button class="full outline" onclick="bukaDaftarMitra()">DAFTAR JADI MITRA</button>
+  </div>
+</section>
+
+<section class="page" id="lupaPassword">
+  <div class="card">
+    <h2 class="gold">Reset Password GoCut Mitra</h2>
+    <p class="muted">Masukkan email yang terdaftar. Kami akan mengirim tautan untuk membuat password baru.</p>
+    <label>Email terdaftar</label>
+    <input type="email" id="emailReset" placeholder="Masukkan email" autocomplete="email">
+    <button class="full" id="btnKirimReset" type="button" onclick="kirimLinkResetPassword()">KIRIM LINK RESET</button>
+    <button class="full outline" type="button" onclick="kembaliLoginDariReset()">KEMBALI KE LOGIN</button>
+  </div>
+</section>
+
+<section class="page" id="aturPasswordBaru">
+  <div class="card">
+    <h2 class="gold">Buat Password Baru</h2>
+    <p class="muted">Masukkan password baru untuk akun GoCut Mitra.</p>
+    <label>Password baru</label>
+    <input type="password" id="passwordBaru" placeholder="Minimal 6 karakter" autocomplete="new-password">
+    <label>Ulangi password baru</label>
+    <input type="password" id="konfirmasiPasswordBaru" placeholder="Ulangi password baru" autocomplete="new-password">
+    <button class="full" id="btnSimpanPasswordBaru" type="button" onclick="simpanPasswordBaru()">SIMPAN PASSWORD BARU</button>
   </div>
 </section>
 
@@ -263,6 +287,82 @@ function kembaliLogin() {
   document.getElementById('login').classList.add('active');
 }
 
+function tampilkanHalamanAuth(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const halaman = document.getElementById(id);
+  if (halaman) halaman.classList.add('active');
+  document.getElementById('mainNav').style.display = 'none';
+}
+
+function bukaLupaPassword() {
+  const emailLogin = document.getElementById('email').value.trim();
+  document.getElementById('emailReset').value = emailLogin;
+  tampilkanHalamanAuth('lupaPassword');
+}
+
+function kembaliLoginDariReset() {
+  tampilkanHalamanAuth('login');
+}
+
+async function kirimLinkResetPassword() {
+  const email = document.getElementById('emailReset').value.trim();
+  if (!email) return alert('Masukkan email yang terdaftar terlebih dahulu.');
+
+  const tombol = document.getElementById('btnKirimReset');
+  tombol.disabled = true;
+  tombol.textContent = 'MENGIRIM LINK...';
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: URL_LOGIN_MITRA
+    });
+    if (error) throw error;
+
+    alert('Permintaan reset password berhasil dikirim. Periksa Inbox dan Spam, lalu buka tautan dari GoCut pada perangkat ini.');
+    tampilkanHalamanAuth('login');
+  } catch (error) {
+    alert('Gagal mengirim link reset: ' + (error.message || error));
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = 'KIRIM LINK RESET';
+  }
+}
+
+async function simpanPasswordBaru() {
+  const password = document.getElementById('passwordBaru').value;
+  const konfirmasi = document.getElementById('konfirmasiPasswordBaru').value;
+  if (!password || !konfirmasi) return alert('Kedua kolom password wajib diisi.');
+  if (password.length < 6) return alert('Password minimal 6 karakter.');
+  if (password !== konfirmasi) return alert('Konfirmasi password tidak sama.');
+
+  const tombol = document.getElementById('btnSimpanPasswordBaru');
+  tombol.disabled = true;
+  tombol.textContent = 'MENYIMPAN...';
+
+  try {
+    const { data, error } = await supabaseClient.auth.updateUser({ password });
+    if (error) throw error;
+    if (!data.user) throw new Error('Sesi reset tidak ditemukan. Minta link reset baru.');
+
+    await supabaseClient.auth.signOut();
+    document.getElementById('passwordBaru').value = '';
+    document.getElementById('konfirmasiPasswordBaru').value = '';
+    tampilkanHalamanAuth('login');
+    alert('Password berhasil diperbarui. Silakan login menggunakan password baru.');
+  } catch (error) {
+    alert('Gagal memperbarui password: ' + (error.message || error) + '. Jika tautan sudah kedaluwarsa, minta link reset baru.');
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = 'SIMPAN PASSWORD BARU';
+  }
+}
+
+supabaseClient.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    tampilkanHalamanAuth('aturPasswordBaru');
+  }
+});
+
 async function loginMitra() {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
@@ -365,8 +465,7 @@ async function daftarMitra() {
     tombol.textContent = 'DAFTAR SEKARANG';
   }
 }
-
-async function kirimUlangKonfirmasi() {
+  async function kirimUlangKonfirmasi() {
   const email = document.getElementById('emailDaftar').value.trim();
   if (!email) return alert('Masukkan email pendaftaran terlebih dahulu!');
 
@@ -674,8 +773,7 @@ async function muatPesananSaya() {
     ? aktifData.slice(0,2).map(p => kartu(p)).join('')
     : '<p class="muted">Belum ada pesanan aktif.</p>';
 }
-
-async function terimaPesanan(id) {
+  async function terimaPesanan(id) {
   if (!confirm('Apakah Anda yakin ingin menerima pesanan ini?')) return;
 
   const { data, error } = await supabaseClient.rpc('gocut_partner_accept_order', {

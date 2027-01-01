@@ -677,7 +677,11 @@ function perbaruiHitungMundurPenawaran() {
 
 function mulaiPantauPenawaran() {
   hentikanPantauPenawaran();
-  offerRefreshTimer = setInterval(muatPesananMasuk, 5000);
+
+  // Periksa penawaran setiap 1 detik
+  offerRefreshTimer = setInterval(muatPesananMasuk, 1000);
+
+  // Perbarui hitung mundur setiap 1 detik
   offerCountdownTimer = setInterval(perbaruiHitungMundurPenawaran, 1000);
 }
 

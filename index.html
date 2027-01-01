@@ -241,6 +241,7 @@ let offerLoadAgain = false;
 let offerTerakhirDitampilkan = [];
 let offerSignatureTerakhir = '';
 let orderActionBusy = false;
+let realtimeChannel = null;
 
 function rupiah(nilai) {
   return 'Rp' + Number(nilai || 0).toLocaleString('id-ID');
@@ -712,7 +713,7 @@ async function muatSaldoGoCut() {
   home.textContent = rupiah(nilai);
 }
 
-/* PEMANTAUAN PENAWARAN DIPERBAIKI */
+/* PEMANTAUAN PENAWARAN */
 async function muatPesananMasuk() {
   const tempat = document.getElementById('daftarPesanan');
   if (!tempat) return;
@@ -846,13 +847,72 @@ function perbaruiHitungMundurPenawaran() {
   });
 }
 
+/* KONEKSI REALTIME SUPABASE */
+function mulaiPantauRealtime() {
+  if (realtimeChannel || !online) return;
+
+  realtimeChannel = supabaseClient
+    .channel('gocut-mitra-realtime')
+
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'gocut_order_offers'
+      },
+      payload => {
+        console.log('Realtime penawaran:', payload);
+        offerSignatureTerakhir = '';
+        muatPesananMasuk();
+      }
+    )
+
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'gocut_orders'
+      },
+      payload => {
+        console.log('Realtime pesanan:', payload);
+        muatPesananMasuk();
+        muatPesananSaya();
+      }
+    )
+
+    .subscribe(status => {
+      console.log('Status Realtime GoCut:', status);
+
+      if (status === 'SUBSCRIBED') {
+        console.log('Realtime GoCut Mitra aktif.');
+      }
+
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.warn('Realtime bermasalah. Polling cadangan tetap berjalan.');
+      }
+    });
+}
+
+function hentikanPantauRealtime() {
+  if (realtimeChannel) {
+    supabaseClient.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+}
+
 function mulaiPantauPenawaran() {
   hentikanPantauPenawaran();
 
+  mulaiPantauRealtime();
+
+  // Polling cadangan setiap 10 detik
   offerRefreshTimer = setInterval(() => {
     muatPesananMasuk();
-  }, 1000);
+  }, 10000);
 
+  // Hitung mundur tetap setiap detik
   offerCountdownTimer = setInterval(() => {
     perbaruiHitungMundurPenawaran();
   }, 1000);
@@ -861,12 +921,19 @@ function mulaiPantauPenawaran() {
 }
 
 function hentikanPantauPenawaran() {
-  if (offerRefreshTimer !== null) clearInterval(offerRefreshTimer);
-  if (offerCountdownTimer !== null) clearInterval(offerCountdownTimer);
+  if (offerRefreshTimer !== null) {
+    clearInterval(offerRefreshTimer);
+  }
+
+  if (offerCountdownTimer !== null) {
+    clearInterval(offerCountdownTimer);
+  }
 
   offerRefreshTimer = null;
   offerCountdownTimer = null;
   offerLoadAgain = false;
+
+  hentikanPantauRealtime();
 }
 
 async function tolakPenawaran(id) {
@@ -1017,6 +1084,7 @@ async function updateStatusPesanan(id,status) {
 
   alert('Status pesanan berhasil diperbarui.');
   await muatPesananSaya();
+  await muatSaldoGoCut();
 }
 
 async function konfirmasiPembayaranTunai(id) {
@@ -1185,6 +1253,7 @@ function escapeHtml(value) {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && online) {
     muatPesananMasuk();
+    muatPesananSaya();
     kirimLokasiGPS();
   }
 });

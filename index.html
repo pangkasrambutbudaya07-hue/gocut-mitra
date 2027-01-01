@@ -108,6 +108,11 @@ nav button.active{color:#e6b936}
     <h2>Selamat datang, Mitra!</h2>
     <p class="muted">Siap menerima pesanan pangkas rambut hari ini?</p>
     <button class="full" id="onlineBtn" onclick="toggleOnline()">AKTIFKAN STATUS ONLINE</button>
+
+    <button class="full outline" id="btnSuara" onclick="aktifkanSuaraNotifikasi()">
+      🔔 AKTIFKAN SUARA NOTIFIKASI
+    </button>
+    <p class="muted">Tekan tombol ini agar HP berbunyi saat ada pesanan baru. Suara perlu diaktifkan kembali jika browser ditutup.</p>
   </div>
 
   <div class="card">
@@ -248,6 +253,78 @@ let offerTerakhirDitampilkan = [];
 let offerSignatureTerakhir = '';
 let orderActionBusy = false;
 let realtimeChannel = null;
+
+// ===================================
+// SUARA NOTIFIKASI GOCUT
+// ===================================
+
+let audioContextGoCut = null;
+let suaraNotifikasiAktif = false;
+
+async function aktifkanSuaraNotifikasi() {
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+      alert('Browser HP tidak mendukung suara notifikasi.');
+      return;
+    }
+
+    if (!audioContextGoCut) {
+      audioContextGoCut = new AudioContextClass();
+    }
+
+    if (audioContextGoCut.state === 'suspended') {
+      await audioContextGoCut.resume();
+    }
+
+    suaraNotifikasiAktif = true;
+
+    document.getElementById('btnSuara').textContent =
+      '🔔 SUARA NOTIFIKASI AKTIF';
+
+    bunyikanNotifikasiGoCut();
+
+    alert('Suara notifikasi GoCut berhasil diaktifkan.');
+
+  } catch (error) {
+    alert('Suara belum bisa diaktifkan. Silakan coba lagi.');
+    console.error(error);
+  }
+}
+
+function bunyikanNotifikasiGoCut() {
+  if (!suaraNotifikasiAktif || !audioContextGoCut) return;
+  if (audioContextGoCut.state !== 'running') return;
+
+  const nada = (frekuensi, waktu, durasi) => {
+    const oscillator = audioContextGoCut.createOscillator();
+    const gain = audioContextGoCut.createGain();
+
+    oscillator.type = 'sine';
+    oscillator.frequency.value = frekuensi;
+
+    gain.gain.setValueAtTime(0, waktu);
+    gain.gain.linearRampToValueAtTime(0.22, waktu + 0.03);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      waktu + durasi
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContextGoCut.destination);
+
+    oscillator.start(waktu);
+    oscillator.stop(waktu + durasi);
+  };
+
+  const sekarang = audioContextGoCut.currentTime;
+
+  // Dua nada pemberitahuan
+  nada(880, sekarang, 0.20);
+  nada(1175, sekarang + 0.23, 0.30);
+}
 
 function rupiah(nilai) {
   return 'Rp' + Number(nilai || 0).toLocaleString('id-ID');
@@ -754,10 +831,16 @@ async function muatPesananMasuk() {
       );
 
       if (penawaranBaru.length > 0) {
+
+        // Bunyi notifikasi pesanan baru
+        bunyikanNotifikasiGoCut();
+
+        // Getarkan HP
         if (navigator.vibrate) {
           navigator.vibrate([300, 150, 300]);
         }
 
+        // Notifikasi browser jika izin sudah diberikan
         if ('Notification' in window &&
             Notification.permission === 'granted') {
           try {
